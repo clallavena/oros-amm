@@ -12,7 +12,7 @@
         "alpha": 1,
         "hex": "#f2fbf6"
       },
-      "$description": "Source : oklch(98% 0.012 162) (global.css)",
+      "$description": "Source : oklch(98% 0.012 161) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -26,14 +26,14 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.8784,
-          0.9569,
-          0.9137
+          0.8706,
+          0.9608,
+          0.9098
         ],
         "alpha": 1,
-        "hex": "#e0f4e9"
+        "hex": "#def5e8"
       },
-      "$description": "Source : oklch(94.9% 0.026 162) (global.css)",
+      "$description": "Source : oklch(94.9% 0.03 161) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -47,14 +47,14 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.7451,
-          0.902,
-          0.8196
+          0.7294,
+          0.9098,
+          0.8118
         ],
         "alpha": 1,
-        "hex": "#bee6d1"
+        "hex": "#bae8cf"
       },
-      "$description": "Source : oklch(89.1% 0.051 162) (global.css)",
+      "$description": "Source : oklch(89.1% 0.058 161) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -68,14 +68,14 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.5608,
-          0.7765,
-          0.6667
+          0.5216,
+          0.7882,
+          0.651
         ],
         "alpha": 1,
-        "hex": "#8fc6aa"
+        "hex": "#85c9a6"
       },
-      "$description": "Source : oklch(78% 0.07 162) (global.css)",
+      "$description": "Source : oklch(78% 0.085 161) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -89,14 +89,14 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.3412,
-          0.5843,
-          0.4667
+          0.2941,
+          0.5961,
+          0.451
         ],
         "alpha": 1,
-        "hex": "#579577"
+        "hex": "#4b9873"
       },
-      "$description": "Source : oklch(61.9% 0.079 162) (global.css)",
+      "$description": "Source : oklch(61.9% 0.095 161) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -110,14 +110,14 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.1608,
-          0.349,
-          0.2627
+          0.0078,
+          0.2824,
+          0.1804
         ],
         "alpha": 1,
-        "hex": "#295943"
+        "hex": "#02482e"
       },
-      "$description": "Source : oklch(42.3% 0.065 162) (global.css)",
+      "$description": "Source : oklch(35.52% 0.0781 160.87) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -131,14 +131,14 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.1059,
-          0.2392,
-          0.1765
+          0.0039,
+          0.2078,
+          0.1294
         ],
         "alpha": 1,
-        "hex": "#1b3d2d"
+        "hex": "#013521"
       },
-      "$description": "Source : oklch(32.9% 0.049 162) (global.css)",
+      "$description": "Source : oklch(29% 0.064 161) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -152,14 +152,14 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.0549,
-          0.1412,
-          0.102
+          0.0157,
+          0.149,
+          0.0902
         ],
         "alpha": 1,
-        "hex": "#0e241a"
+        "hex": "#042617"
       },
-      "$description": "Source : oklch(23.8% 0.034 162) (global.css)",
+      "$description": "Source : oklch(23.8% 0.048 161) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -173,14 +173,14 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.0353,
-          0.0784,
-          0.0588
+          0.0157,
+          0.0824,
+          0.051
         ],
         "alpha": 1,
-        "hex": "#09140f"
+        "hex": "#04150d"
       },
-      "$description": "Source : oklch(17.9% 0.019 162) (global.css)",
+      "$description": "Source : oklch(17.9% 0.03 161) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -196,14 +196,14 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.3529,
-          0.4353,
-          0.3922
+          0.3098,
+          0.3882,
+          0.3451
         ],
         "alpha": 1,
-        "hex": "#5a6f64"
+        "hex": "#4f6358"
       },
-      "$description": "Source : oklch(52% 0.03 162) (global.css)",
+      "$description": "Source : oklch(48% 0.03 161) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -220,17 +220,40 @@
         "colorSpace": "srgb",
         "components": [
           0.8235,
-          0.8471,
-          0.349
+          0.8431,
+          0.3451
         ],
         "alpha": 1,
-        "hex": "#d2d859"
+        "hex": "#d2d758"
       },
-      "$description": "Source : oklch(85.4% 0.15 112) (global.css)",
+      "$description": "Source : oklch(85.11% 0.1489 111.28) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
             "WEB": "var(--color-lime-400)"
+          }
+        }
+      }
+    }
+  },
+  "cream": {
+    "100": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9333,
+          0.9059,
+          0.8392
+        ],
+        "alpha": 1,
+        "hex": "#eee7d6"
+      },
+      "$description": "Source : oklch(92.89% 0.0238 88.24) (global.css)",
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": {
+            "WEB": "var(--color-cream-100)"
           }
         }
       }
@@ -290,12 +313,12 @@
         "components": [
           0.9569,
           0.9765,
-          0.9961
+          0.9922
         ],
         "alpha": 1,
-        "hex": "#f4f9fe"
+        "hex": "#f4f9fd"
       },
-      "$description": "Source : oklch(98% 0.008 248) (global.css)",
+      "$description": "Source : oklch(98% 0.008 239) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -309,14 +332,14 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.8863,
-          0.9412,
-          0.9961
+          0.8784,
+          0.9451,
+          0.9922
         ],
         "alpha": 1,
-        "hex": "#e2f0fe"
+        "hex": "#e0f1fd"
       },
-      "$description": "Source : oklch(94.9% 0.024 248) (global.css)",
+      "$description": "Source : oklch(94.9% 0.024 239) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -330,14 +353,14 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.749,
-          0.8745,
-          0.9961
+          0.7333,
+          0.8824,
+          0.9882
         ],
         "alpha": 1,
-        "hex": "#bfdffe"
+        "hex": "#bbe1fc"
       },
-      "$description": "Source : oklch(89.1% 0.055 248) (global.css)",
+      "$description": "Source : oklch(89.1% 0.055 239) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -351,14 +374,14 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.5333,
-          0.7412,
-          0.9412
+          0.5451,
+          0.7529,
+          0.8941
         ],
         "alpha": 1,
-        "hex": "#88bdf0"
+        "hex": "#8bc0e4"
       },
-      "$description": "Source : oklch(78% 0.092 248) (global.css)",
+      "$description": "Source : oklch(78.37% 0.0756 238.67) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -372,14 +395,14 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.3137,
-          0.5451,
-          0.7569
+          0.2745,
+          0.5569,
+          0.7333
         ],
         "alpha": 1,
-        "hex": "#508bc1"
+        "hex": "#468ebb"
       },
-      "$description": "Source : oklch(61.9% 0.103 248) (global.css)",
+      "$description": "Source : oklch(61.9% 0.1 239) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -393,14 +416,14 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.1373,
-          0.3176,
-          0.4784
+          0.0235,
+          0.2902,
+          0.4275
         ],
         "alpha": 1,
-        "hex": "#23517a"
+        "hex": "#064a6d"
       },
-      "$description": "Source : oklch(42.3% 0.085 248) (global.css)",
+      "$description": "Source : oklch(39% 0.085 239) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -414,14 +437,14 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.0902,
-          0.2157,
-          0.3294
+          0.0549,
+          0.2235,
+          0.3216
         ],
         "alpha": 1,
-        "hex": "#173754"
+        "hex": "#0e3952"
       },
-      "$description": "Source : oklch(32.9% 0.064 248) (global.css)",
+      "$description": "Source : oklch(32.9% 0.064 239) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -435,14 +458,14 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.0471,
-          0.1255,
-          0.2
+          0.0275,
+          0.1294,
+          0.1922
         ],
         "alpha": 1,
-        "hex": "#0c2033"
+        "hex": "#072131"
       },
-      "$description": "Source : oklch(23.8% 0.044 248) (global.css)",
+      "$description": "Source : oklch(23.8% 0.044 239) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -456,14 +479,14 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.0314,
-          0.0706,
-          0.1098
+          0.0275,
+          0.0745,
+          0.1059
         ],
         "alpha": 1,
-        "hex": "#08121c"
+        "hex": "#07131b"
       },
-      "$description": "Source : oklch(17.9% 0.025 248) (global.css)",
+      "$description": "Source : oklch(17.9% 0.025 239) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -479,41 +502,18 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.3608,
-          0.4196,
-          0.4784
+          0.3059,
+          0.3765,
+          0.4275
         ],
         "alpha": 1,
-        "hex": "#5c6b7a"
+        "hex": "#4e606d"
       },
-      "$description": "Source : oklch(52% 0.03 248) (global.css)",
+      "$description": "Source : oklch(48% 0.03 239) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
             "WEB": "var(--color-glacier-stone-500)"
-          }
-        }
-      }
-    }
-  },
-  "ice": {
-    "300": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.6118,
-          0.902,
-          0.9529
-        ],
-        "alpha": 1,
-        "hex": "#9ce6f3"
-      },
-      "$description": "Source : oklch(88.1% 0.075 210) (global.css)",
-      "$extensions": {
-        "com.figma": {
-          "codeSyntax": {
-            "WEB": "var(--color-ice-300)"
           }
         }
       }
@@ -637,7 +637,7 @@
         "alpha": 1,
         "hex": "#753061"
       },
-      "$description": "Source : oklch(42.3% 0.115 340) (global.css)",
+      "$description": "Source : oklch(42.23% 0.1151 340.15) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -716,14 +716,14 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.4588,
-          0.3843,
-          0.4314
+          0.4157,
+          0.3412,
+          0.3882
         ],
         "alpha": 1,
-        "hex": "#75626e"
+        "hex": "#6a5763"
       },
-      "$description": "Source : oklch(52% 0.03 340) (global.css)",
+      "$description": "Source : oklch(48% 0.03 340) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {
@@ -739,14 +739,14 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.9765,
-          0.6588,
-          0.4392
+          0.9647,
+          0.6549,
+          0.4431
         ],
         "alpha": 1,
-        "hex": "#f9a870"
+        "hex": "#f6a771"
       },
-      "$description": "Source : oklch(80% 0.12 55) (global.css)",
+      "$description": "Source : oklch(79.40% 0.1167 54.57) (global.css)",
       "$extensions": {
         "com.figma": {
           "codeSyntax": {

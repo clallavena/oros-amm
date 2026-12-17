@@ -41,13 +41,15 @@ def ratio(a, b):
 # ---------- rôles par thème (miroir de global.css) ----------
 THEMES = [
     ("Forêt", "forest", "forest", "forest", "lime-400", "stone-500", "forest-500"),
-    ("Neige", "snow", "glacier", "glacier", "ice-300", "glacier-stone-500", "glacier-500"),
+    ("Neige", "snow", "glacier", "glacier", "glacier-300", "glacier-stone-500", "glacier-500"),
     ("Crépuscule", "sunset", "dusk", "dusk", "apricot-400", "dusk-stone-500", "dusk-600"),
 ]
-def roles(scale, accent, muted, hero):
+def roles(scale, accent, muted, hero, pscale=None):
+    """pscale : échelle des boutons/liens, si elle diffère de celle des fonds (Neige : vert sur bleu)."""
+    pscale = pscale or scale
     return dict(
-        primary=HEX[f"{scale}-500"], hover=HEX[f"{scale}-600"], hero=HEX[hero],
-        light=HEX[f"{scale}-300"], onmuted=HEX[f"{scale}-200"],
+        primary=HEX[f"{pscale}-500"], hover=HEX[f"{pscale}-600"], hero=HEX[hero],
+        light=HEX[f"{scale}-300"], onmuted=HEX["cream-100"],
         secondary=HEX[accent], onsecondary=HEX[f"{scale}-800"],
         bg=HEX[f"{scale}-50"], text=HEX[f"{scale}-700"], muted=HEX[muted],
         border=HEX[f"{scale}-200"], strong=HEX[f"{scale}-400"],
@@ -127,8 +129,8 @@ label(48, y, "02 · Thèmes d'univers")
 t(48, y + 30, "Même clarté L par cran : seuls la teinte et le chroma changent", 22, F["text"], 700, HEAD)
 t(48, y + 54, "Les composants ne lisent que des rôles (primary, secondary, text…), redéfinis par [data-theme].", 14, F["muted"])
 cw, ch, cy = 352, 352, y + 76
-for i, (nom, key, scale, _, accent, muted, hero) in enumerate(THEMES):
-    R = roles(scale, accent, muted, hero)
+for i, (nom, key, scale, pscale, accent, muted, hero) in enumerate(THEMES):
+    R = roles(scale, accent, muted, hero, pscale)
     x = 48 + i * (cw + 24)
     add(f'<g><clipPath id="c{i}"><rect x="{x}" y="{cy}" width="{cw}" height="{ch}" rx="16"/></clipPath>')
     add(f'<rect x="{x}" y="{cy}" width="{cw}" height="{ch}" rx="16" fill="{R["bg"]}" stroke="{R["border"]}"/>')
@@ -292,6 +294,10 @@ themes = {key: aliases(block(rf'\[data-theme="{key}"\]'))
 files = {"primitives.tokens.json": primitives}
 for key, overrides in themes.items():
     mode = {**defaults, **overrides}  # surface, danger, success, focus restent ceux de @theme
+    # Un rôle peut pointer vers un autre rôle (on-hero-accent -> secondary) : on remonte jusqu'à la primitive.
+    for role in mode:
+        while mode[role] in mode and mode[role] not in HEX:
+            mode[role] = mode[mode[role]]
     files[f"roles.{key}.tokens.json"] = {role: role_token(role, prim) for role, prim in mode.items()}
 
 for fname, data in files.items():
@@ -299,8 +305,8 @@ for fname, data in files.items():
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")
 print(f"Variables Figma : {len(files)} fichiers dans {figma_dir}")
-for nom, key, scale, _, accent, muted, hero in THEMES:
-    R = roles(scale, accent, muted, hero)
+for nom, key, scale, pscale, accent, muted, hero in THEMES:
+    R = roles(scale, accent, muted, hero, pscale)
     print(nom, "text/bg %.2f" % ratio(R["text"], R["bg"]), "muted/bg %.2f" % ratio(R["muted"], R["bg"]),
           "white/primary %.2f" % ratio("#ffffff", R["primary"]), "cta %.2f" % ratio(R["onsecondary"], R["secondary"]))
 print(HEX["forest-500"], HEX["glacier-500"], HEX["dusk-500"], HEX["meadow-600"])

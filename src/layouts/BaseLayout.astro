@@ -27,6 +27,13 @@ if (!Astro.site) {
 // URL canonique : domaine de `site` (www) + chemin de la page, sans query string
 // (?sortie=… sur /contact) ni slash final (trailingSlash: 'never').
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+
+// Favicon : logo clair sur fond de la couleur du thème.
+const FAVICON: Record<Theme, string> = {
+  forest: "/LOGO_bloc-fond-foret-2.svg",
+  snow: "/LOGO_bloc-fond-bleu.svg",
+  sunset: "/LOGO_bloc-fond-violet-2.svg",
+};
 ---
 
 <!doctype html>
@@ -40,8 +47,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
     <link rel="canonical" href={canonicalURL} />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <!-- Variante « fond » : lisible sur un onglet clair comme sombre, aux couleurs du thème. -->
+    <link rel="icon" type="image/svg+xml" href={FAVICON[theme]} />
 
     <meta name="theme-color" content={THEME_COLOR[theme]} />
     <meta name="generator" content={Astro.generator} />

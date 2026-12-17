@@ -7,6 +7,8 @@ import node from "@astrojs/node";
 
 import sitemap from "@astrojs/sitemap";
 
+import mdx from "@astrojs/mdx";
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://www.orosens.fr',
@@ -30,7 +32,7 @@ export default defineConfig({
     plugins: [tailwindcss()]
   },
 
-  integrations: [sitemap()],
+  integrations: [sitemap(), mdx()],
 
   adapter: node({
     mode: "standalone"

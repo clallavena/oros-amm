@@ -1,5 +1,5 @@
 ---
-title: "Quatre espèces à observer lors d'une sortie en Haute-Savoie"
+title: "Quatre espèces à observer lors d'une sortie autour d'Annecy"
 description: "Chamois, marmottes, bouquetins et gypaètes barbus : apprendre à les reconnaître sur le terrain."
 pubDate: 2026-06-03
 tags: ["nature", "faune"]
@@ -14,9 +14,7 @@ Le saviez-vous ? Le massif des Bauges, tout proche d'Annecy, tient une place à
 
 Dès 1913, l'administration des Eaux et Forêts y crée une réserve pour freiner l'effondrement des populations de chamois. Devenue réserve nationale de chasse en 1955, puis réserve nationale de chasse et de faune sauvage en 1995, elle compte parmi les plus anciennes zones de protection de l'espèce.
 
-La réserve a aussi servi de « vivier » : l'un de ses objectifs est la capture de reproducteurs destinés au repeuplement d'autres massifs. Et depuis 1985, ses chamois font l'objet de programmes de recherche.
-
-Alors, le chamois que vous croiserez au détour d'un sentier a peut-être un ancêtre baujus !
+Le chamois des Bauges à une place particulière dans le monde ecologique et dans la compréhension que nous avons de l'espèce aujourd'hui. La RNCFS à servi à la capture et a l'étude des chamois et de leurs comportement, notamment leurs comportement par rapports aux activités humaine, pastorales et touristiques. Un livre fait référence en la matière et vient présenter les résultats de 30 années d'études et de suivi du chamois baujus, [Le Chamois](https://www.biotope-editions.fr/produit/le-chamois/) de Jean-Michel Jullien.
 
 ## La marmotte
 

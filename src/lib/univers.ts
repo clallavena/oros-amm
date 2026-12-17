@@ -135,7 +135,7 @@ export const UNIVERS_INFO: Record<Univers, UniversInfo> = {
     page: {
       titre: "La montagne en silence.",
       intro:
-        "Des sorties en raquettes pour marcher dans la poudreuse, lire les traces d'animaux et profiter de l'hiver sans savoir skier.",
+        "Des sorties en raquettes pour marcher dans la poudreuse, lire les traces d'animaux et profiter de l'hiver sans avoir besoin de skier.",
       enBref: ["Selon l'enneigement", "En binôme avec un accompagnateur diplômé"],
       formules: "Une matinée ou une journée dans la neige",
       appel: "Envie de marcher dans la neige ?",

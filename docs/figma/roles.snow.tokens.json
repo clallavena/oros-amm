@@ -4,12 +4,12 @@
     "$value": {
       "colorSpace": "srgb",
       "components": [
-        0.1373,
-        0.3176,
-        0.4784
+        0.0235,
+        0.2902,
+        0.4275
       ],
       "alpha": 1,
-      "hex": "#23517a"
+      "hex": "#064a6d"
     },
     "$extensions": {
       "com.figma.aliasData": {
@@ -28,12 +28,12 @@
     "$value": {
       "colorSpace": "srgb",
       "components": [
-        0.0902,
-        0.2157,
-        0.3294
+        0.0549,
+        0.2235,
+        0.3216
       ],
       "alpha": 1,
-      "hex": "#173754"
+      "hex": "#0e3952"
     },
     "$extensions": {
       "com.figma.aliasData": {
@@ -52,12 +52,12 @@
     "$value": {
       "colorSpace": "srgb",
       "components": [
-        0.1373,
-        0.3176,
-        0.4784
+        0.0235,
+        0.2902,
+        0.4275
       ],
       "alpha": 1,
-      "hex": "#23517a"
+      "hex": "#064a6d"
     },
     "$extensions": {
       "com.figma.aliasData": {
@@ -76,12 +76,12 @@
     "$value": {
       "colorSpace": "srgb",
       "components": [
-        0.5333,
-        0.7412,
-        0.9412
+        0.5451,
+        0.7529,
+        0.8941
       ],
       "alpha": 1,
-      "hex": "#88bdf0"
+      "hex": "#8bc0e4"
     },
     "$extensions": {
       "com.figma.aliasData": {
@@ -100,16 +100,16 @@
     "$value": {
       "colorSpace": "srgb",
       "components": [
-        0.749,
-        0.8745,
-        0.9961
+        0.9333,
+        0.9059,
+        0.8392
       ],
       "alpha": 1,
-      "hex": "#bfdffe"
+      "hex": "#eee7d6"
     },
     "$extensions": {
       "com.figma.aliasData": {
-        "targetVariableName": "glacier/200",
+        "targetVariableName": "cream/100",
         "targetVariableSetName": "Primitives"
       },
       "com.figma": {
@@ -124,16 +124,16 @@
     "$value": {
       "colorSpace": "srgb",
       "components": [
-        0.6118,
-        0.902,
-        0.9529
+        0.5451,
+        0.7529,
+        0.8941
       ],
       "alpha": 1,
-      "hex": "#9ce6f3"
+      "hex": "#8bc0e4"
     },
     "$extensions": {
       "com.figma.aliasData": {
-        "targetVariableName": "ice/300",
+        "targetVariableName": "glacier/300",
         "targetVariableSetName": "Primitives"
       },
       "com.figma": {
@@ -148,12 +148,12 @@
     "$value": {
       "colorSpace": "srgb",
       "components": [
-        0.0314,
-        0.0706,
-        0.1098
+        0.0275,
+        0.0745,
+        0.1059
       ],
       "alpha": 1,
-      "hex": "#08121c"
+      "hex": "#07131b"
     },
     "$extensions": {
       "com.figma.aliasData": {
@@ -174,10 +174,10 @@
       "components": [
         0.9569,
         0.9765,
-        0.9961
+        0.9922
       ],
       "alpha": 1,
-      "hex": "#f4f9fe"
+      "hex": "#f4f9fd"
     },
     "$extensions": {
       "com.figma.aliasData": {
@@ -220,12 +220,12 @@
     "$value": {
       "colorSpace": "srgb",
       "components": [
-        0.0471,
-        0.1255,
-        0.2
+        0.0275,
+        0.1294,
+        0.1922
       ],
       "alpha": 1,
-      "hex": "#0c2033"
+      "hex": "#072131"
     },
     "$extensions": {
       "com.figma.aliasData": {
@@ -244,12 +244,12 @@
     "$value": {
       "colorSpace": "srgb",
       "components": [
-        0.3608,
-        0.4196,
-        0.4784
+        0.3059,
+        0.3765,
+        0.4275
       ],
       "alpha": 1,
-      "hex": "#5c6b7a"
+      "hex": "#4e606d"
     },
     "$extensions": {
       "com.figma.aliasData": {
@@ -268,12 +268,12 @@
     "$value": {
       "colorSpace": "srgb",
       "components": [
-        0.749,
-        0.8745,
-        0.9961
+        0.7333,
+        0.8824,
+        0.9882
       ],
       "alpha": 1,
-      "hex": "#bfdffe"
+      "hex": "#bbe1fc"
     },
     "$extensions": {
       "com.figma.aliasData": {
@@ -292,12 +292,12 @@
     "$value": {
       "colorSpace": "srgb",
       "components": [
-        0.3137,
-        0.5451,
-        0.7569
+        0.2745,
+        0.5569,
+        0.7333
       ],
       "alpha": 1,
-      "hex": "#508bc1"
+      "hex": "#468ebb"
     },
     "$extensions": {
       "com.figma.aliasData": {
@@ -364,12 +364,12 @@
     "$value": {
       "colorSpace": "srgb",
       "components": [
-        0.0549,
-        0.1412,
-        0.102
+        0.0157,
+        0.149,
+        0.0902
       ],
       "alpha": 1,
-      "hex": "#0e241a"
+      "hex": "#042617"
     },
     "$extensions": {
       "com.figma.aliasData": {

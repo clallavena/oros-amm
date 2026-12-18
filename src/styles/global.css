@@ -10,21 +10,25 @@
   --color-*: initial;
 
   /* ---------- Primitives (« quelle couleur ») ---------- */
-  /* Échelle forêt : teinte fixe 162°, seule la clarté L varie (+ chroma réduit aux extrêmes). */
-  --color-forest-50: oklch(98% 0.012 162);
-  --color-forest-100: oklch(94.9% 0.026 162);
-  --color-forest-200: oklch(89.1% 0.051 162);
-  --color-forest-300: oklch(78% 0.07 162);
-  --color-forest-400: oklch(61.9% 0.079 162);
-  --color-forest-500: oklch(42.3% 0.065 162);
-  /* #285943 */
-  --color-forest-600: oklch(32.9% 0.049 162);
-  --color-forest-700: oklch(23.8% 0.034 162);
-  --color-forest-800: oklch(17.9% 0.019 162);
+  /* Échelle forêt : teinte fixe 161° (vert du logo, brandboard Orosens),
+     seule la clarté L varie (+ chroma réduit aux extrêmes). */
+  --color-forest-50: oklch(98% 0.012 161);
+  --color-forest-100: oklch(94.9% 0.03 161);
+  --color-forest-200: oklch(89.1% 0.058 161);
+  --color-forest-300: oklch(78% 0.085 161);
+  --color-forest-400: oklch(61.9% 0.095 161);
+  --color-forest-500: oklch(35.52% 0.0781 160.87);
+  /* #02482e (brandboard) */
+  --color-forest-600: oklch(29% 0.064 161);
+  --color-forest-700: oklch(23.8% 0.048 161);
+  --color-forest-800: oklch(17.9% 0.03 161);
 
-  --color-stone-500: oklch(52% 0.03 162);
+  --color-stone-500: oklch(48% 0.03 161);
   /* neutre légèrement vert pour le texte secondaire */
-  --color-lime-400: oklch(85.4% 0.15 112);
+  --color-lime-400: oklch(85.11% 0.1489 111.28);
+  /* #d2d758 (brandboard) */
+  --color-cream-100: oklch(92.89% 0.0238 88.24);
+  /* #eee7d6 (brandboard) : texte clair sur les fonds de marque */
   --color-clay-500: oklch(52% 0.15 35);
   --color-meadow-600: oklch(46% 0.12 150);
   /* #0f6a31 : 6,7:1 sur blanc, ≥ 6,3:1 sur les fonds des 3 thèmes */
@@ -37,7 +41,7 @@
   /* Fond des en-têtes de page : le primary, ou plus sombre selon l'ambiance (design, planche Système). */
   --color-hero: var(--color-forest-500);
   --color-primary-light: var(--color-forest-300);
-  --color-on-primary-muted: var(--color-forest-200);
+  --color-on-primary-muted: var(--color-cream-100);
 
   --color-secondary: var(--color-lime-400);
   --color-on-secondary: var(--color-forest-800);
@@ -77,20 +81,19 @@
    « static » : Tailwind génère ces variables même si aucune classe ne les utilise,
    car elles ne sont lues que par les blocs [data-theme] plus bas. */
 @theme static {
-  /* Glacier (univers Neige) : teinte 248°, chroma ×1,3 par rapport à la forêt. */
-  --color-glacier-50: oklch(98% 0.008 248);
-  --color-glacier-100: oklch(94.9% 0.024 248);
-  --color-glacier-200: oklch(89.1% 0.055 248);
-  --color-glacier-300: oklch(78% 0.092 248);
-  --color-glacier-400: oklch(61.9% 0.103 248);
-  --color-glacier-500: oklch(42.3% 0.085 248);
-  /* #23517a */
-  --color-glacier-600: oklch(32.9% 0.064 248);
-  --color-glacier-700: oklch(23.8% 0.044 248);
-  --color-glacier-800: oklch(17.9% 0.025 248);
-  --color-glacier-stone-500: oklch(52% 0.03 248);
-  --color-ice-300: oklch(88.1% 0.075 210);
-  /* #9ce6f3, accent CTA */
+  /* Glacier (univers Neige) : teinte 239° = le bleu du brandboard (#8bc0e4). */
+  --color-glacier-50: oklch(98% 0.008 239);
+  --color-glacier-100: oklch(94.9% 0.024 239);
+  --color-glacier-200: oklch(89.1% 0.055 239);
+  --color-glacier-300: oklch(78.37% 0.0756 238.67);
+  /* #8bc0e4 (brandboard), accent CTA */
+  --color-glacier-400: oklch(61.9% 0.1 239);
+  --color-glacier-500: oklch(39% 0.085 239);
+  /* L 39 % (et non 42,3) : le bleu du logo (glacier-300) y garde 4,9:1 en lien et en survol de CTA */
+  --color-glacier-600: oklch(32.9% 0.064 239);
+  --color-glacier-700: oklch(23.8% 0.044 239);
+  --color-glacier-800: oklch(17.9% 0.025 239);
+  --color-glacier-stone-500: oklch(48% 0.03 239);
 
   /* Dusk (univers Crépuscule) : teinte 340°, chroma ×1,77 par rapport à la forêt. */
   --color-dusk-50: oklch(98% 0.013 340);
@@ -98,14 +101,14 @@
   --color-dusk-200: oklch(89.1% 0.076 340);
   --color-dusk-300: oklch(78% 0.124 340);
   --color-dusk-400: oklch(61.9% 0.14 340);
-  --color-dusk-500: oklch(42.3% 0.115 340);
-  /* #753061 */
+  --color-dusk-500: oklch(42.23% 0.1151 340.15);
+  /* #753061 (brandboard) */
   --color-dusk-600: oklch(32.9% 0.087 340);
   --color-dusk-700: oklch(23.8% 0.06 340);
   --color-dusk-800: oklch(17.9% 0.034 340);
-  --color-dusk-stone-500: oklch(52% 0.03 340);
-  --color-apricot-400: oklch(80% 0.12 55);
-  /* #f9a870, accent CTA */
+  --color-dusk-stone-500: oklch(48% 0.03 340);
+  --color-apricot-400: oklch(79.40% 0.1167 54.57);
+  /* #f6a771 (brandboard), accent CTA */
 }
 
 /* ---------- Rôles par thème ---------- */
@@ -127,7 +130,7 @@
   /* Fond des en-têtes de page : le primary, ou plus sombre selon l'ambiance (design, planche Système). */
   --color-hero: var(--color-forest-500);
   --color-primary-light: var(--color-forest-300);
-  --color-on-primary-muted: var(--color-forest-200);
+  --color-on-primary-muted: var(--color-cream-100);
 
   --color-secondary: var(--color-lime-400);
   --color-on-secondary: var(--color-forest-800);
@@ -146,9 +149,9 @@
   --color-primary-hover: var(--color-glacier-600);
   --color-hero: var(--color-glacier-500);
   --color-primary-light: var(--color-glacier-300);
-  --color-on-primary-muted: var(--color-glacier-200);
+  --color-on-primary-muted: var(--color-cream-100);
 
-  --color-secondary: var(--color-ice-300);
+  --color-secondary: var(--color-glacier-300);
   --color-on-secondary: var(--color-glacier-800);
 
   --color-background: var(--color-glacier-50);
@@ -166,7 +169,7 @@
   --color-hero: var(--color-dusk-600);
   /* crépuscule : en-tête plus sombre */
   --color-primary-light: var(--color-dusk-300);
-  --color-on-primary-muted: var(--color-dusk-200);
+  --color-on-primary-muted: var(--color-cream-100);
 
   --color-secondary: var(--color-apricot-400);
   --color-on-secondary: var(--color-dusk-800);
@@ -240,4 +243,31 @@ body {
   color: var(--color-primary);
   font-weight: 600;
   text-decoration: underline;
+}
+
+/* Images du carnet : bords arrondis, et crédits sous l'image (<figure>) */
+.post-content img {
+  width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+}
+
+.post-content figure {
+  margin-top: 1.25rem;
+}
+
+.post-content figure > p {
+  margin-top: 0;
+}
+
+.post-content figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere; /* la longue URL Wikimedia ne déborde pas sur mobile */
+}
+
+.post-content figcaption a {
+  font-weight: 400;
 }

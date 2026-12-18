@@ -2,11 +2,11 @@
 import { NAV_LINKS, CONTACT_LINK, isActive } from "../lib/navigation";
 import { TITRE_MAJ } from "../lib/statut";
 import { UNIVERS, UNIVERS_INFO } from "../lib/univers";
-import { PHONE_NUMBER } from "../lib/site";
+import { PHONE_NUMBER, TEL_HREF } from "../lib/site";
+import Logo from "./Logo.astro";
 
 const { pathname } = Astro.url;
 
-const telHref = `tel:${PHONE_NUMBER.replace(/[\s\-\(\)]/g, "")}`;
 ---
 
 <header
@@ -30,15 +30,11 @@ const telHref = `tel:${PHONE_NUMBER.replace(/[\s\-\(\)]/g, "")}`;
         href="/"
         class="flex min-w-0 items-center gap-3"
       >
-        <div
+        <!-- Blanc sur le hero, couleur du thème une fois défilé (voir le script). -->
+        <Logo
           id="logo-mark"
-          aria-hidden="true"
-          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-sm transition-colors duration-300"
-        >
-          <span class="text-lg font-bold">
-            A
-          </span>
-        </div>
+          class="h-11 w-auto shrink-0 text-white transition-colors duration-300"
+        />
 
         <!-- Visible dès le mobile ; le sous-titre peut passer à la ligne sur les petits écrans. -->
         <div class="min-w-0">
@@ -144,12 +140,7 @@ const telHref = `tel:${PHONE_NUMBER.replace(/[\s\-\(\)]/g, "")}`;
   <!-- Même hauteur et mêmes marges que le header : rien ne « saute » à l'ouverture. -->
   <div class="flex h-20 shrink-0 items-center justify-between gap-4 border-b border-border px-6">
     <a href="/" class="flex min-w-0 items-center gap-3">
-      <span
-        aria-hidden="true"
-        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-bold text-white"
-      >
-        A
-      </span>
+      <Logo class="h-11 w-auto shrink-0 text-primary" />
       <span class="min-w-0">
         <span class="block text-sm font-bold leading-none text-text">Clément Allavena</span>
         <span class="mt-1 block text-[11px] leading-tight text-text-muted">{TITRE_MAJ}</span>
@@ -243,7 +234,7 @@ const telHref = `tel:${PHONE_NUMBER.replace(/[\s\-\(\)]/g, "")}`;
       {CONTACT_LINK.label}
     </a>
     <a
-      href={telHref}
+      href={TEL_HREF}
       class="flex min-h-12 items-center justify-center gap-2 rounded-full border border-border-strong font-semibold text-primary transition hover:bg-primary-light/20"
     >
       <svg
@@ -267,6 +258,7 @@ const telHref = `tel:${PHONE_NUMBER.replace(/[\s\-\(\)]/g, "")}`;
 
 <script>
   const header = document.querySelector("#site-header");
+  const logoMark = document.querySelector("#logo-mark");
   const logoName = document.querySelector("#logo-name");
   const logoSubtitle = document.querySelector("#logo-subtitle");
   const navLinks = document.querySelectorAll(".nav-link");
@@ -280,6 +272,9 @@ const telHref = `tel:${PHONE_NUMBER.replace(/[\s\-\(\)]/g, "")}`;
     header.classList.toggle("bg-white/70", scrolled);
     header.classList.toggle("shadow-sm", scrolled);
     header.classList.toggle("backdrop-blur-md", scrolled);
+
+    logoMark?.classList.toggle("text-white", !scrolled);
+    logoMark?.classList.toggle("text-primary", scrolled);
 
     logoName?.classList.toggle("text-white", !scrolled);
     logoName?.classList.toggle("text-primary", scrolled);

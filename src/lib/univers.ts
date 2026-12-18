@@ -37,8 +37,8 @@ export type Theme = (typeof THEMES)[number];
  * Valeurs = la couleur `primary` du thème (voir global.css).
  */
 export const THEME_COLOR: Record<Theme, string> = {
-  forest: "#295943",
-  snow: "#23517a",
+  forest: "#02482e",
+  snow: "#064a6d",
   sunset: "#753061",
 };
 
@@ -135,9 +135,9 @@ export const UNIVERS_INFO: Record<Univers, UniversInfo> = {
     page: {
       titre: "La montagne en silence.",
       intro:
-        "Des sorties en raquettes pour marcher dans la poudreuse, lire les traces d'animaux et profiter de l'hiver sans savoir skier.",
-      enBref: ["Selon l'enneigement", "En binôme avec un accompagnateur diplômé"],
-      formules: "Une matinée ou une journée dans la neige",
+        "Des sorties en raquettes pour marcher dans la poudreuse, lire les traces d'animaux et profiter de l'hiver sans avoir besoin de skier.",
+      enBref: ["Demi-journée ou journée", "En binôme avec un accompagnateur diplômé", "Matériel fourni"],
+      formules: "Une demi-journée ou une journée dans la neige",
       appel: "Envie de marcher dans la neige ?",
       recits: "Récits d'hiver",
     },
@@ -154,7 +154,7 @@ export const UNIVERS_INFO: Record<Univers, UniversInfo> = {
     page: {
       titre: "Passer la nuit là-haut.",
       intro:
-        "Monter quand la foule redescend, poser le sac au refuge, regarder la lumière changer sur les sommets. Puis repartir au matin, plus loin.",
+        "Monter quand la foule redescend, poser le sac au refuge, regarder la lumière changer sur les sommets. Une approche différente de la montagne.",
       enBref: ["Refuges et gîtes gardés"],
       formules: "Une nuit pour découvrir, plusieurs jours pour voyager",
       appel: "Prêt à dormir là-haut ?",

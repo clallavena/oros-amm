@@ -1,7 +1,8 @@
 ---
 import Container from "./Container.astro";
+import Logo from "./Logo.astro";
 import { NAV_LINKS } from "../lib/navigation";
-import { CONTACT_EMAIL, NOM_SITE, NOM_SITE_HREF, PHONE_NUMBER } from "../lib/site";
+import { CONTACT_EMAIL, NOM_SITE, NOM_SITE_HREF, PHONE_NUMBER, TEL_HREF } from "../lib/site";
 import { NUMERO_DECLARATION, TITRE_MAJ } from "../lib/statut";
 
 const year = new Date().getFullYear();
@@ -20,6 +21,7 @@ const declarationNumero = NUMERO_DECLARATION;
     <div class="grid gap-12 md:grid-cols-3">
       <!-- Identité -->
       <div>
+        <Logo title={NOM_SITE} class="mb-5 h-16 w-auto text-white" />
         <p class="text-lg font-bold">Clément Allavena</p>
         <p class="mt-2 text-sm leading-relaxed text-white/70">
           {TITRE_MAJ} en formation au DE. Des sorties pour
@@ -73,7 +75,7 @@ const declarationNumero = NUMERO_DECLARATION;
             </a>
           </li>
           <li>
-            <a href={`tel:${PHONE_NUMBER.replace(/[\s\-\(\)]/g, '')}`} class="transition hover:text-white">
+            <a href={TEL_HREF} class="transition hover:text-white">
               {PHONE_NUMBER}
             </a>
           </li>

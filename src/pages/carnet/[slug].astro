@@ -1,7 +1,9 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Container from "../../components/Container.astro";
+import AppelContact from "../../components/AppelContact.astro";
 import { getCollection, render } from "astro:content";
+import { formatDate } from "../../lib/dates";
 
 export async function getStaticPaths() {
   const posts = await getCollection("carnet");
@@ -14,12 +16,6 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 
-const formatDate = (date: Date) =>
-  date.toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
 ---
 
 <BaseLayout
@@ -53,4 +49,10 @@ const formatDate = (date: Date) =>
       </article>
     </Container>
   </section>
+
+  <!-- APPEL À L'ACTION -->
+  <AppelContact titre="Envie de partir en montagne ?" secondaire="sorties">
+    Une question, une envie de sortie ? Écrivez-moi, ou parcourez les sorties
+    que je propose.
+  </AppelContact>
 </BaseLayout>

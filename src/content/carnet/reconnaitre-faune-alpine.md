@@ -57,9 +57,19 @@ C'est une espèce intégralement protégée en France. Le bouquetin a bien faill
 
 ![Bouquetin des Alpes de profil](../../images/carnet/capra_ibex_profile.jpg)
 
+<figure>
+
 ![Cabri sur un rocher](../../images/carnet/capra_ibex_2.jpg)
 
+<figcaption><a href="https://www.instagram.com/p/DWYxrqdjr4s/" target="_blank" rel="noopener">Voir la photo sur Instagram</a></figcaption>
+</figure>
+
+<figure>
+
 ![Étagne et cabri](../../images/carnet/capra_ibex_eterlou.jpg)
+
+<figcaption><a href="https://www.instagram.com/p/DWT_I9fjKC_/" target="_blank" rel="noopener">Voir la photo sur Instagram</a></figcaption>
+</figure>
 
 ## Le gypaète barbu
 
@@ -78,4 +88,5 @@ Lorsqu'un individu d'une autre espèce meurt, les autres vautours comme les **va
 </figcaption>
 </figure>
 
-Lors de nos sorties, je prends toujours le temps de m'arrêter quand une occasion d'observation se présente — c'est souvent ce qui marque le plus les participants.
+
+Toutes ces espèces, ainsi que leurs traces et indices, sont observables autour de nous ! Envie d'apprendre à les déchiffrer ? C'est tout l'objet de ma sortie [Immersion nature](/sorties/randonnee/immersion-nature).

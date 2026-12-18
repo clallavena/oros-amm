@@ -28,11 +28,12 @@ if (!Astro.site) {
 // (?sortie=… sur /contact) ni slash final (trailingSlash: 'never').
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
-// Favicon : logo clair sur fond de la couleur du thème.
+// Favicon : logo sur fond de la couleur du thème, coins arrondis
+// (copies de LOGO_bloc-fond-* avec rx sur le fond).
 const FAVICON: Record<Theme, string> = {
-  forest: "/LOGO_bloc-fond-foret-2.svg",
-  snow: "/LOGO_bloc-fond-bleu.svg",
-  sunset: "/LOGO_bloc-fond-violet-2.svg",
+  forest: "/favicon-round-forest.svg",
+  snow: "/favicon-round-snow.svg",
+  sunset: "/favicon-round-sunset.svg",
 };
 ---
 

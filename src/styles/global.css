@@ -244,3 +244,30 @@ body {
   font-weight: 600;
   text-decoration: underline;
 }
+
+/* Images du carnet : bords arrondis, et crédits sous l'image (<figure>) */
+.post-content img {
+  width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+}
+
+.post-content figure {
+  margin-top: 1.25rem;
+}
+
+.post-content figure > p {
+  margin-top: 0;
+}
+
+.post-content figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere; /* la longue URL Wikimedia ne déborde pas sur mobile */
+}
+
+.post-content figcaption a {
+  font-weight: 400;
+}

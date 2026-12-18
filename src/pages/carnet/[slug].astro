@@ -2,6 +2,8 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Container from "../../components/Container.astro";
 import AppelContact from "../../components/AppelContact.astro";
+import LienInstagram from "../../components/LienInstagram.astro";
+import { INSTAGRAM_COMPTE, INSTAGRAM_HREF } from "../../lib/site";
 import { getCollection, render } from "astro:content";
 import { formatDate } from "../../lib/dates";
 
@@ -21,6 +23,7 @@ const { Content } = await render(post);
 <BaseLayout
   title={`${post.data.title} — Carnet`}
   description={post.data.description}
+  type="article"
 >
   <!-- HEADER DE L'ARTICLE -->
   <section class="bg-primary pb-16 pt-40 md:pb-20 md:pt-48">
@@ -47,6 +50,19 @@ const { Content } = await render(post);
       <article class="post-content mx-auto max-w-2xl">
         <Content />
       </article>
+
+      <!-- Hors de l'article : les styles de .post-content ne s'y appliquent pas. -->
+      {INSTAGRAM_HREF && (
+        <aside aria-label="Instagram" class="mx-auto mt-14 max-w-2xl border-t border-border pt-8">
+          <p class="text-text-muted">Je partage mes sorties sur Instagram.</p>
+          <LienInstagram
+            emplacement="carnet"
+            class="mt-1 font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            Suivre @{INSTAGRAM_COMPTE}
+          </LienInstagram>
+        </aside>
+      )}
     </Container>
   </section>
 

@@ -1,0 +1,50 @@
+---
+/**
+ * Lien vers le profil Instagram : icône + texte (slot).
+ * `iconeSeule` (en-tête) : le texte reste lu par les lecteurs d'écran.
+ * La couleur vient du parent ou de `class` (icône en currentColor).
+ *
+ * Ne rend rien tant que le compte n'est pas renseigné dans lib/site.ts.
+ *
+ * `emplacement` distingue les clics dans Umami (événement « instagram »).
+ */
+import { INSTAGRAM_HREF } from "../lib/site";
+
+interface Props {
+  emplacement: "en-tete" | "accueil" | "pied-de-page" | "menu" | "contact" | "qui-je-suis" | "carnet";
+  class?: string;
+  iconeSeule?: boolean;
+}
+
+const { emplacement, class: className, iconeSeule = false } = Astro.props;
+---
+
+{INSTAGRAM_HREF && (
+  <a
+    href={INSTAGRAM_HREF}
+    target="_blank"
+    rel="me noopener"
+    title={iconeSeule ? "Instagram" : undefined}
+    data-umami-event="instagram"
+    data-umami-event-emplacement={emplacement}
+    class:list={["inline-flex min-h-11 items-center", iconeSeule ? "min-w-11 justify-center" : "gap-2", className]}
+  >
+    <svg
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="shrink-0"
+    >
+      <rect x="2" y="2" width="20" height="20" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <path d="M17.5 6.5h.01" />
+    </svg>
+    <span class:list={[iconeSeule && "sr-only"]}><slot /><span class="sr-only"> (nouvel onglet)</span></span>
+  </a>
+)}

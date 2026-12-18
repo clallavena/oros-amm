@@ -4,9 +4,10 @@ export const prerender = false;
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Container from "../components/Container.astro";
 import SectionTitle from "../components/SectionTitle.astro";
+import LienInstagram from "../components/LienInstagram.astro";
 import { UNIVERS, UNIVERS_INFO } from "../lib/univers";
 import { getSorties } from "../lib/sorties";
-import { CONTACT_EMAIL, PHONE_NUMBER, TEL_HREF } from "../lib/site";
+import { CONTACT_EMAIL, INSTAGRAM_HREF, PHONE_NUMBER, TEL_HREF } from "../lib/site";
 import { TITRE, TITRE_MAJ } from "../lib/statut";
 import { actions, isInputError } from "astro:actions";
 
@@ -319,6 +320,13 @@ const etiquette = "text-sm font-semibold text-text";
                   {PHONE_NUMBER}
                 </a>
               </li>
+              {INSTAGRAM_HREF && (
+                <li>
+                  <LienInstagram emplacement="contact" class="font-medium text-primary">
+                    Ou par message sur Instagram
+                  </LienInstagram>
+                </li>
+              )}
               <li>Annecy, Haute-Savoie</li>
             </ul>
           </div>

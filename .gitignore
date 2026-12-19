@@ -28,3 +28,6 @@ pnpm-debug.log*
 
 #pycache
 data_analysis/__pycache__
+
+
+docs/superpowers

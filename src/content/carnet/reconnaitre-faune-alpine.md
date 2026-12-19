@@ -61,14 +61,14 @@ C'est une espèce intégralement protégée en France. Le bouquetin a bien faill
 
 ![Cabri sur un rocher](../../images/carnet/capra_ibex_2.jpg)
 
-<figcaption><a href="https://www.instagram.com/p/DWYxrqdjr4s/" target="_blank" rel="noopener">Voir la photo sur Instagram</a></figcaption>
+<figcaption><a href="https://www.instagram.com/p/DWYxrqdjr4s/" target="_blank" rel="noopener">Voir sur mon compte photo</a></figcaption>
 </figure>
 
 <figure>
 
 ![Étagne et cabri](../../images/carnet/capra_ibex_eterlou.jpg)
 
-<figcaption><a href="https://www.instagram.com/p/DWT_I9fjKC_/" target="_blank" rel="noopener">Voir la photo sur Instagram</a></figcaption>
+<figcaption><a href="https://www.instagram.com/p/DWT_I9fjKC_/" target="_blank" rel="noopener">Voir sur mon compte photo</a></figcaption>
 </figure>
 
 ## Le gypaète barbu

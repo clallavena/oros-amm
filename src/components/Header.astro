@@ -3,6 +3,7 @@ import { NAV_LINKS, CONTACT_LINK, isActive } from "../lib/navigation";
 import { TITRE_MAJ } from "../lib/statut";
 import { UNIVERS, UNIVERS_INFO } from "../lib/univers";
 import { PHONE_NUMBER, TEL_HREF } from "../lib/site";
+import LienInstagram from "./LienInstagram.astro";
 import Logo from "./Logo.astro";
 
 const { pathname } = Astro.url;
@@ -57,7 +58,7 @@ const { pathname } = Astro.url;
 
 
       <!-- NAVIGATION DESKTOP -->
-      <div class="hidden items-center gap-8 md:flex">
+      <div class="hidden items-center gap-5 whitespace-nowrap md:flex lg:gap-8">
 
         {NAV_LINKS.map((link) => {
           const active = isActive(pathname, link.href);
@@ -76,6 +77,15 @@ const { pathname } = Astro.url;
             </a>
           );
         })}
+
+        <!-- nav-link : même changement de couleur au défilement que les autres liens. -->
+        <LienInstagram
+          emplacement="en-tete"
+          iconeSeule
+          class="nav-link -mx-3 text-white/90 transition-colors duration-300 hover:text-secondary"
+        >
+          Instagram
+        </LienInstagram>
 
         <a
           href={CONTACT_LINK.href}
@@ -252,6 +262,12 @@ const { pathname } = Astro.url;
       </svg>
       Appeler le {PHONE_NUMBER}
     </a>
+    <LienInstagram
+      emplacement="menu"
+      class="self-center px-3 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+    >
+      Instagram
+    </LienInstagram>
   </div>
 </dialog>
 

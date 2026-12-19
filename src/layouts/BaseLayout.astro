@@ -2,20 +2,25 @@
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import "../styles/global.css";
-import { Font } from "astro:assets";
+import { Font, getImage } from "astro:assets";
 import { THEME_COLOR, type Theme } from "../lib/univers";
+import { NOM_SITE } from "../lib/site";
+import partageImage from "../images/glieres.jpg";
 
 interface Props {
   title?: string;
   description?: string;
   /** Ambiance visuelle de la page. Par défaut, la marque (forest). */
   theme?: Theme;
+  /** Nature de la page pour les aperçus de partage (Open Graph). */
+  type?: "website" | "article";
 }
 
 const {
   title = "Accompagnateur en Montagne Stagiaire",
   description = "Découvrez la montagne autrement.",
   theme = "forest",
+  type = "website",
 } = Astro.props;
 
 // `site` (astro.config.mjs) est la seule source de vérité sur le domaine :
@@ -27,6 +32,16 @@ if (!Astro.site) {
 // URL canonique : domaine de `site` (www) + chemin de la page, sans query string
 // (?sortie=… sur /contact) ni slash final (trailingSlash: 'never').
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+
+// Image des aperçus de partage (messages, réseaux) : JPEG 1200 × 630, URL absolue.
+const partage = await getImage({
+  src: partageImage,
+  width: 1200,
+  height: 630,
+  fit: "cover",
+  format: "jpeg",
+});
+const partageURL = new URL(partage.src, Astro.site);
 
 // Favicon : logo sur fond de la couleur du thème, coins arrondis
 // (copies de LOGO_bloc-fond-* avec rx sur le fond).
@@ -47,6 +62,20 @@ const FAVICON: Record<Theme, string> = {
     <meta name="description" content={description} />
 
     <link rel="canonical" href={canonicalURL} />
+
+    <!-- Aperçu affiché quand un lien du site est partagé. -->
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={NOM_SITE} />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={partageURL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Falaises de montagne sous un ciel nuageux" />
+    <meta name="twitter:card" content="summary_large_image" />
+
     <link rel="sitemap" href="/sitemap-index.xml" />
     <!-- Variante « fond » : lisible sur un onglet clair comme sombre, aux couleurs du thème. -->
     <link rel="icon" type="image/svg+xml" href={FAVICON[theme]} />

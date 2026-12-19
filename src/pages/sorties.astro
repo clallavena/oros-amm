@@ -19,7 +19,7 @@ import ListeRecits from "../components/ListeRecits.astro";
 import AppelContact from "../components/AppelContact.astro";
 import { UNIVERS, UNIVERS_INFO } from "../lib/univers";
 import { FORMATS, FORMAT_INFO, FORMAT_LABEL, NIVEAU_LABEL, formatPrix } from "../lib/formats";
-import { getSorties, resumer } from "../lib/sorties";
+import { formatsProposes, getSorties, resumer } from "../lib/sorties";
 
 import { PHOTOS } from "../lib/univers";
 
@@ -35,7 +35,7 @@ const univers = UNIVERS.map((u) => ({
 const formats = FORMATS.map((f) => ({
   format: f,
   info: FORMAT_INFO[f],
-  resume: resumer(sorties.filter((s) => s.data.format === f)),
+  resume: resumer(sorties.filter((s) => formatsProposes(s).includes(f)), f),
 }));
 
 /* 3 derniers récits du Carnet. */

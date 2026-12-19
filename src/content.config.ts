@@ -44,6 +44,16 @@ const sorties = defineCollection({
       alt: z.string().min(1, { error: "Texte alternatif obligatoire" }),
     });
 
+    const prix = z
+      .object({
+        /** Prix « dès », par personne. */
+        des: z.number().positive(),
+        jusqua: z.number().positive().optional(),
+      })
+      .refine((p) => p.jusqua === undefined || p.des <= p.jusqua, {
+        error: "prix.des doit être inférieur ou égal à prix.jusqua",
+      });
+
     return z.object({
       title: z.string(),
       /** Résumé court : cartes et balise meta description. */
@@ -77,15 +87,26 @@ const sorties = defineCollection({
           error: "groupe.min doit être inférieur ou égal à groupe.max",
         }),
 
-      prix: z
-        .object({
-          /** Prix « dès », par personne. */
-          des: z.number().positive(),
-          jusqua: z.number().positive().optional(),
-        })
-        .refine((p) => p.jusqua === undefined || p.des <= p.jusqua, {
-          error: "prix.des doit être inférieur ou égal à prix.jusqua",
-        }),
+      prix,
+
+      /**
+       * Durées proposées, quand une même sortie existe en demi-journée ET en
+       * journée. Vide = une seule durée, décrite par les champs ci-dessus.
+       * Sinon, `format` et `prix.des` reprennent la formule la moins chère.
+       */
+      formules: z
+        .array(
+          z.object({
+            format: z.enum(["demi-journee", "journee"]),
+            duree: z.string().optional(),
+            distanceKm: z.number().positive().optional(),
+            deniveleM: z.number().int().nonnegative().optional(),
+            prix,
+            /** Ce qu'on fait dans cette formule, en une ou deux phrases. */
+            texte: z.string(),
+          }),
+        )
+        .default([]),
 
       /**
        * Thématiques de découverte (lib/thematiques.ts) : faune, flore,
@@ -108,6 +129,8 @@ const sorties = defineCollection({
         .default([]),
 
       inclus: z.array(z.string()).default([]),
+      /** Ce que les participants apportent. */
+      aPrevoir: z.array(z.string()).default([]),
 
       /* ---------- Lot 5 : fiche complète ---------- */
 
@@ -149,9 +172,17 @@ const sorties = defineCollection({
 
       /** Ordre d'affichage dans les listes (petit = en premier). */
       ordre: z.number().int().default(0),
-      /** true = la sortie n'est pas publiée. */
+      /** true = la sortie n'est pas publiée (visible seulement avec `astro dev`). */
       brouillon: z.boolean().default(false),
-    });
+    })
+      .refine(
+        ({ formules, format, prix }) => {
+          if (formules.length === 0) return true;
+          const moinsChere = formules.reduce((a, b) => (b.prix.des < a.prix.des ? b : a));
+          return format === moinsChere.format && prix.des === moinsChere.prix.des;
+        },
+        { error: "format et prix.des doivent reprendre la formule la moins chère" },
+      );
   },
 });
 

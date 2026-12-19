@@ -5,20 +5,20 @@
  */
 import { getCollection, type CollectionEntry } from "astro:content";
 import { UNIVERS, type Univers } from "./univers";
-import { FORMATS, type Format } from "./formats";
+import { FORMATS, FORMAT_LABEL, type Format } from "./formats";
 import { THEMATIQUES, type Thematique } from "./thematiques";
 
 export type Sortie = CollectionEntry<"sorties">;
 
 /**
- * Sorties publiées, triées par `ordre` puis par prix croissant.
+ * Sorties publiées (et brouillons avec `astro dev`, pour les relire), triées par `ordre` puis par prix croissant.
  * @param univers si fourni, ne garde que les sorties de cet univers.
  */
 export async function getSorties(univers?: Univers): Promise<Sortie[]> {
   const sorties = await getCollection(
     "sorties",
     ({ data }) =>
-      !data.brouillon && (univers === undefined || data.univers === univers),
+      (!data.brouillon || import.meta.env.DEV) && (univers === undefined || data.univers === univers),
   );
 
   return sorties.sort(
@@ -34,6 +34,16 @@ export async function getSorties(univers?: Univers): Promise<Sortie[]> {
  */
 export const thematiquesAbordees = (sortie: Sortie): Thematique[] =>
   sortie.data.format === "sur-mesure" ? [...THEMATIQUES] : sortie.data.thematiques;
+
+/** Durées proposées par une sortie : celles de ses formules, sinon son format. */
+export const formatsProposes = ({ data }: Sortie): Format[] =>
+  data.formules.length > 0 ? data.formules.map((f) => f.format) : [data.format];
+
+/** « Demi-journée ou journée » */
+export const libelleFormats = (sortie: Sortie): string =>
+  formatsProposes(sortie)
+    .map((f, i) => (i === 0 ? FORMAT_LABEL[f] : FORMAT_LABEL[f].toLowerCase()))
+    .join(" ou ");
 
 /** URL de la fiche : /sorties/<univers>/<nom-du-fichier> */
 export const sortieHref = (sortie: Sortie): string =>
@@ -56,15 +66,20 @@ export interface ResumeSorties {
  * Résume un ensemble de sorties à partir du contenu publié.
  * Les cartes d'univers et le comparatif des formats affichent donc toujours
  * des informations vraies : ajouter un .md met le hub à jour tout seul.
+ * @param format si fourni, le prix « dès » est celui de ce format.
  */
-export function resumer(sorties: Sortie[]): ResumeSorties {
+export function resumer(sorties: Sortie[], format?: Format): ResumeSorties {
   return {
     nombre: sorties.length,
-    formats: FORMATS.filter((f) => sorties.some((s) => s.data.format === f)),
+    formats: FORMATS.filter((f) => sorties.some((s) => formatsProposes(s).includes(f))),
     univers: UNIVERS.filter((u) => sorties.some((s) => s.data.univers === u)),
     prixDes:
       sorties.length > 0
-        ? Math.min(...sorties.map((s) => s.data.prix.des))
+        ? Math.min(
+            ...sorties.map(
+              ({ data }) => (data.formules.find((f) => f.format === format) ?? data).prix.des,
+            ),
+          )
         : undefined,
     // Via thematiquesAbordees : une sortie sur mesure apporte toutes les thématiques.
     thematiques: THEMATIQUES.filter((t) => sorties.some((s) => thematiquesAbordees(s).includes(t))),

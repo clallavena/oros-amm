@@ -24,6 +24,7 @@ import { getSorties, resumer } from "../lib/sorties";
 import { getRecits } from "../lib/carnet";
 import { formatDate } from "../lib/dates";
 import { SURTITRE } from "../lib/classes";
+import SurLeTerrain from "../components/SurLeTerrain.astro";
 import AppelContact from "../components/AppelContact.astro";
 
 import heroImage from "../images/glieres.jpg";
@@ -219,6 +220,9 @@ const lienSection =
       </div>
     </Container>
   </section>
+
+  <!-- ========== SUR LE TERRAIN ========== -->
+  <SurLeTerrain />
 
   <!-- ========== GROUPES ========== -->
   <section aria-labelledby="groupes-titre" class="bg-primary-hover py-16 text-white md:py-24">

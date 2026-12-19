@@ -1,0 +1,49 @@
+---
+/**
+ * Bloc photos de l'accueil : quatre sorties en images, puis le lien Instagram.
+ * Les photos ne sont pas cliquables : un seul lien quitte le site.
+ * Masqué tant que le compte Instagram n'est pas renseigné (lib/site.ts).
+ */
+import { Image } from "astro:assets";
+import Container from "./Container.astro";
+import LienInstagram from "./LienInstagram.astro";
+import SectionTitle from "./SectionTitle.astro";
+import { INSTAGRAM_COMPTE, INSTAGRAM_HREF } from "../lib/site";
+import { PHOTOS_TERRAIN } from "../lib/terrain";
+---
+
+{INSTAGRAM_HREF && (
+  <section aria-labelledby="terrain-titre" class="bg-surface py-16 md:py-26">
+    <Container>
+      <SectionTitle id="terrain-titre" eyebrow="Sur le terrain" title="Mes sorties en images" />
+
+      <ul class="mt-8 grid grid-cols-2 gap-x-3 gap-y-6 md:mt-10 md:grid-cols-4 md:gap-6">
+        {PHOTOS_TERRAIN.map((photo) => (
+          <li>
+            <figure>
+              <Image
+                src={photo.image}
+                alt={photo.alt}
+                widths={[320, 480, 640, 800]}
+                sizes="(min-width: 1280px) 290px, (min-width: 768px) 23vw, 46vw"
+                style={photo.cadrage ? `object-position: ${photo.cadrage}` : undefined}
+                class="aspect-4/5 w-full rounded-2xl object-cover md:rounded-3xl"
+              />
+              <figcaption class="mt-3 leading-snug">
+                <span class="block text-[15px] font-semibold text-text">{photo.lieu}</span>
+                <span class="mt-0.5 block text-sm text-text-muted">{photo.saison}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+
+      <LienInstagram
+        emplacement="accueil"
+        class="mt-6 font-semibold text-primary underline-offset-4 hover:underline md:mt-8"
+      >
+        Suivre @{INSTAGRAM_COMPTE} sur Instagram
+      </LienInstagram>
+    </Container>
+  </section>
+)}

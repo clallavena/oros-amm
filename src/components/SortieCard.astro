@@ -8,8 +8,8 @@
  * du lien, au lieu de lire tout le contenu de la carte.
  */
 import { Image } from "astro:assets";
-import { sortieHref, type Sortie } from "../lib/sorties";
-import { FORMAT_LABEL, NIVEAU_LABEL, formatPrix } from "../lib/formats";
+import { libelleFormats, sortieHref, type Sortie } from "../lib/sorties";
+import { NIVEAU_LABEL, formatPrix } from "../lib/formats";
 
 interface Props {
   sortie: Sortie;
@@ -38,7 +38,7 @@ const Heading = headingLevel === 2 ? "h2" : "h3";
   <div class="flex flex-1 flex-col p-6">
     <div class="flex flex-wrap items-center gap-2">
       <span class="rounded-full bg-primary-light/30 px-3 py-1 text-xs font-semibold text-primary">
-        {FORMAT_LABEL[data.format]}
+        {libelleFormats(sortie)}
       </span>
       <span class="text-xs font-medium text-text-muted">
         {NIVEAU_LABEL[data.niveau]}

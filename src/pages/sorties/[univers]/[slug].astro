@@ -11,7 +11,7 @@ import { render } from "astro:content";
 import { UNIVERS_INFO } from "../../../lib/univers";
 import { THEMATIQUE_INFO } from "../../../lib/thematiques";
 import { TITRE_MAJ } from "../../../lib/statut";
-import { getSorties, getSortiesProches, thematiquesAbordees, type Sortie } from "../../../lib/sorties";
+import { getSorties, getSortiesProches, libelleFormats, thematiquesAbordees, type Sortie } from "../../../lib/sorties";
 import {
   FORMAT_LABEL,
   NIVEAU_LABEL,
@@ -100,13 +100,18 @@ const proches = await getSortiesProches(sortie);
       </nav>
 
       <div class="mt-6 flex flex-wrap gap-2.5">
+        {data.brouillon && (
+          <span class="rounded-full bg-white px-3 py-1 text-[13px] font-bold text-danger">
+            Brouillon
+          </span>
+        )}
         {data.itineraireType && (
           <span class="rounded-full bg-secondary px-3 py-1 text-[13px] font-bold text-on-secondary">
             Sortie type
           </span>
         )}
         <span class="rounded-full bg-white/15 px-3 py-1 text-[13px] font-semibold text-white">
-          {FORMAT_LABEL[data.format]}{data.duree && ` · ${data.duree}`}
+          {libelleFormats(sortie)}{data.duree && ` · ${data.duree}`}
         </span>
       </div>
 
@@ -153,7 +158,7 @@ const proches = await getSortiesProches(sortie);
         loading="eager"
       />
       {photosCote.length > 0 && (
-        <div class="grid gap-4">
+        <div class:list={["grid gap-4 md:h-[420px]", photosCote.length === 2 ? "md:grid-rows-2" : "md:grid-rows-1"]}>
           {photosCote.map((photo) => (
             <Image
               src={photo.src}
@@ -208,6 +213,31 @@ const proches = await getSortiesProches(sortie);
           )}
         </section>
 
+        <!-- Les durées au choix -->
+        {data.formules.length > 0 && (
+          <section aria-labelledby="formules-titre">
+            <h2 id="formules-titre" class="text-3xl font-bold leading-tight text-text">Choisir sa durée</h2>
+            <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+              {data.formules.map((f) => (
+                <li class="flex flex-col gap-3 rounded-3xl border border-border bg-surface p-6">
+                  <h3 class="text-xl font-bold text-text">{FORMAT_LABEL[f.format]}</h3>
+                  <p class="text-sm font-semibold text-primary">
+                    {[
+                      f.duree,
+                      f.distanceKm !== undefined && `${formatNombre(f.distanceKm)} km`,
+                      f.deniveleM !== undefined && `+${formatNombre(f.deniveleM)} m`,
+                    ].filter(Boolean).join(" · ")}
+                  </p>
+                  <p class="leading-relaxed text-text">{f.texte}</p>
+                  <p class="mt-auto border-t border-border pt-3 text-sm text-text-muted">
+                    Dès <b class="text-lg text-primary">{formatPrix(f.prix.des)}</b> par personne
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <!-- Le programme -->
         {data.programme.length > 0 && (
           <section aria-labelledby="programme-titre">
@@ -236,6 +266,16 @@ const proches = await getSortiesProches(sortie);
               <b class="font-semibold">Niveau : {NIVEAU_LABEL[data.niveau].toLowerCase()}.</b>
               {data.niveauDetail}
             </p>
+          </section>
+        )}
+
+        <!-- À prévoir -->
+        {data.aPrevoir.length > 0 && (
+          <section aria-labelledby="prevoir-titre">
+            <h2 id="prevoir-titre" class="text-3xl font-bold leading-tight text-text">À prévoir</h2>
+            <ul class="mt-4 flex max-w-2xl list-disc flex-col gap-2 pl-5 text-lg leading-relaxed text-text marker:text-primary">
+              {data.aPrevoir.map((item) => <li>{item}</li>)}
+            </ul>
           </section>
         )}
 
@@ -325,6 +365,7 @@ const proches = await getSortiesProches(sortie);
             {TITRE_MAJ}, sous convention de stage ·
             <a href="/qui-je-suis" class="font-semibold text-primary underline">mon statut</a>
           </li>
+          {data.univers === "hiver" && <li>En binôme avec un accompagnateur diplômé</li>}
           {data.inclus.map((item) => <li>{item}</li>)}
           {data.annulation && <li>{data.annulation}</li>}
         </ul>

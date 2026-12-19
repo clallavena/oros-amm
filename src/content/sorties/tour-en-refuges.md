@@ -20,7 +20,7 @@ couverture:
   alt: "[À compléter : décrire la photo]"
 itineraireType: true
 ordre: 2
-brouillon: false
+brouillon: true
 ---
 
 [À compléter : 2 à 3 phrases. L'esprit du tour, les paysages traversés, le rythme des étapes.]

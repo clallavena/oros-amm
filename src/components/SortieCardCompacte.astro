@@ -7,8 +7,8 @@
  * titre, étendu à toute la carte par son pseudo-élément ::after.
  */
 import { Image } from "astro:assets";
-import { sortieHref, type Sortie } from "../lib/sorties";
-import { FORMAT_LABEL, NIVEAU_LABEL, formatNombre } from "../lib/formats";
+import { libelleFormats, sortieHref, type Sortie } from "../lib/sorties";
+import { NIVEAU_LABEL, formatNombre } from "../lib/formats";
 
 interface Props {
   sortie: Sortie;
@@ -33,7 +33,7 @@ const estRenseigne = (x: string | false | undefined): x is string => Boolean(x);
 
 /** « Itinérance · 3 j · Massif des Bauges » */
 const meta = [
-  FORMAT_LABEL[data.format],
+  libelleFormats(sortie),
   data.duree,
   data.lieu && `Massif ${data.lieu.massif}`,
 ]

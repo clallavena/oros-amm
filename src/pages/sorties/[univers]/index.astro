@@ -89,14 +89,15 @@ const enBref = [
 /*
  * Thématiques abordées dans l'univers, sur-mesure compris : s'il existe, il
  * les apporte toutes, et chacune a donc au moins une formule. La section et
- * le filtre n'apparaissent qu'à partir de deux thématiques.
+ * le filtre n'apparaissent qu'à partir de deux thématiques, et seulement
+ * en randonnée : ailleurs, on choisit un parcours, pas un thème.
  */
 const thematiques = resume.thematiques.map((t) => ({
   id: t,
   ...THEMATIQUE_INFO[t],
   nombre: formules.filter((s) => thematiquesAbordees(s).includes(t)).length,
 }));
-const avecThematiques = thematiques.length >= 2;
+const avecThematiques = univers === "randonnee" && thematiques.length >= 2;
 
 const NOMBRES = ["Zéro", "Une", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept"];
 const titreThematiques = `${NOMBRES[thematiques.length] ?? thematiques.length} façons de lire la montagne`;

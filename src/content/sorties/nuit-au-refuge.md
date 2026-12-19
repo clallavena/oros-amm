@@ -20,7 +20,7 @@ couverture:
   alt: "[À compléter : décrire la photo]"
 itineraireType: true
 ordre: 1
-brouillon: false
+brouillon: true
 ---
 
 [À compléter : 2 à 3 phrases. La montée en fin de journée, la soirée au refuge, le lever du jour sur les sommets.]

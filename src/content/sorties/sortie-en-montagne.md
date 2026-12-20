@@ -1,5 +1,5 @@
 ---
-# Sortie générique, en tête de la page Randonnée. Prix : TARIFS dans src/lib/formats.ts.
+# Sortie générique de la page Randonnée. Prix : TARIFS et TARIFS_PRIVATIF dans src/lib/formats.ts.
 title: "Votre sortie en montagne"
 description: "Dites-moi vos envies et votre niveau : je vous emmène au bon endroit, selon la saison et la météo."
 univers: randonnee

@@ -174,8 +174,8 @@ const sorties = defineCollection({
       annulation: z.string().optional(),
 
       /**
-       * Sortie générique mise en avant en tête de sa page d'univers ;
-       * les autres sorties y deviennent des idées. Une seule par univers.
+       * Sortie générique d'un univers : sa page met en avant les thématiques et la
+       * sortie privative, puis range les autres sorties par massif. Une seule par univers.
        */
       phare: z.boolean().default(false),
 
@@ -198,6 +198,11 @@ const sorties = defineCollection({
             : (data.prix ?? tarif);
         if (!prix) {
           ctx.addIssue({ code: "custom", path: ["prix"], message: "prix obligatoire pour ce format" });
+          return z.NEVER;
+        }
+        // La page Randonnée range les sorties par massif : sans lui, la fiche n'y serait pas listée.
+        if (data.univers === "randonnee" && !data.phare && !data.lieu) {
+          ctx.addIssue({ code: "custom", path: ["lieu"], message: "lieu.massif obligatoire pour une randonnée" });
           return z.NEVER;
         }
         return { ...data, formules, prix };

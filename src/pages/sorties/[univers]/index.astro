@@ -17,13 +17,14 @@ import SectionTitle from "../../../components/SectionTitle.astro";
 import { SURTITRE } from "../../../lib/classes";
 import Button from "../../../components/Button.astro";
 import SortieCard from "../../../components/SortieCard.astro";
+import SortiesParMassif from "../../../components/SortiesParMassif.astro";
 import SortieCardCompacte from "../../../components/SortieCardCompacte.astro";
 import { Image } from "astro:assets";
 
 import { UNIVERS, UNIVERS_INFO, type Univers } from "../../../lib/univers";
-import { MASSIFS, MASSIF_INFO } from "../../../lib/massifs";
+import { THEMATIQUES, THEMATIQUE_INFO } from "../../../lib/thematiques";
 import { getSorties, resumer, sortieHref } from "../../../lib/sorties";
-import { FORMAT_INFO, FORMAT_LABEL, NIVEAU_LABEL, formatPrix, type Format } from "../../../lib/formats";
+import { FORMAT_INFO, FORMAT_LABEL, TARIFS, TARIFS_PRIVATIF, formatPrix, type Format } from "../../../lib/formats";
 import { getRecits } from "../../../lib/carnet";
 import ListeRecits from "../../../components/ListeRecits.astro";
 import AppelContact from "../../../components/AppelContact.astro";
@@ -50,8 +51,9 @@ const toutes = await getSorties();
 const sorties = toutes.filter((s) => s.data.univers === univers);
 
 /*
- * La sortie phare (générique) passe en premier, avec les tarifs ; les autres
- * deviennent des idées de lieux. Sans phare, toutes sont des formules.
+ * Avec une sortie phare (générique), la page présente deux façons de partir
+ * (rejoindre un groupe, privatiser), puis les autres sorties par massif.
+ * Sans phare, toutes sont des formules.
  */
 const phare = sorties.find((s) => s.data.phare);
 const formules = sorties.filter((s) => s !== phare);
@@ -82,10 +84,6 @@ const enBref = [
   resume.prixDes !== undefined && `Dès ${formatPrix(resume.prixDes)}`,
 ].filter(estRenseigne);
 
-/* Filtre des idées par massif : utile à partir de deux massifs. */
-const massifs = MASSIFS.filter((m) => formules.some((s) => s.data.lieu?.massif === m));
-const avecMassifs = phare !== undefined && massifs.length >= 2;
-
 /* Les deux autres univers, avec ce qu'on peut en dire aujourd'hui. */
 const autres = UNIVERS.filter((u) => u !== univers).map((u) => {
   const r = resumer(toutes.filter((s) => s.data.univers === u));
@@ -107,9 +105,6 @@ const bientot = info.page.bientot;
 /* Récits du Carnet rattachés à cet univers (champ `univers` du récit), 3 au plus. */
 const recits = await getRecits({ univers, limite: 3 });
 
-
-const classeFiltre =
-  "min-h-11 cursor-pointer rounded-full border border-border-strong bg-surface px-4 text-sm font-semibold text-text transition hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white";
 ---
 
 <BaseLayout
@@ -193,63 +188,128 @@ const classeFiltre =
     </Container>
   </section>
 
-  <!-- ========== SORTIE PHARE ========== -->
+  <!-- ========== DEUX FAÇONS DE PARTIR ========== -->
   {phare && (
     <section id="formules" aria-labelledby="phare-titre" class="py-14 md:py-28">
       <Container>
-        <SectionTitle id="phare-titre" eyebrow="La formule" title={phare.data.title} />
+        <SectionTitle id="phare-titre" title="Deux façons de partir" />
 
-        <div class="mt-6 overflow-hidden rounded-3xl border-2 border-primary bg-surface md:mt-10 lg:grid lg:grid-cols-[2fr_3fr]">
-          <div class="bg-primary p-6 text-white md:p-9">
-            <h3 class="text-2xl font-bold leading-snug md:text-3xl">On choisit le lieu ensemble</h3>
-            <p class="mt-3 leading-relaxed text-white/90 md:text-lg">{phare.data.description}</p>
+        <!-- Les deux offres et leur prix sont visibles d'emblée, même sur mobile. -->
+        <nav aria-label="Choisir sa formule" class="mt-6 grid max-w-xl grid-cols-2 gap-2.5">
+          <a href="#rejoindre" class="flex flex-col justify-between rounded-2xl border border-border-strong bg-surface p-3.5 transition hover:border-primary">
+            <span class="font-semibold text-text">Rejoindre un groupe</span>
+            <span class="text-sm text-text-muted">dès {formatPrix(TARIFS["demi-journee"].des)} par personne</span>
+          </a>
+          <a href="#privatiser" class="flex flex-col justify-between rounded-2xl border border-border-strong bg-surface p-3.5 transition hover:border-primary">
+            <span class="font-semibold text-text">Privatiser</span>
+            <span class="text-sm text-text-muted">dès {formatPrix(TARIFS_PRIVATIF["demi-journee"])} pour le groupe</span>
+          </a>
+        </nav>
+
+        <div id="rejoindre" class="mt-10 scroll-mt-28">
+          <h3 id="thematiques-titre" class="text-2xl font-bold text-text">Quelques thématiques possibles</h3>
+          <p class="mt-2 max-w-2xl text-text-muted">
+            Un fil conducteur, pas une promesse : la nature décide de ce qu'on verra.
+          </p>
+
+          <!--
+            Onglets sans JavaScript : le panneau suit son bouton radio (peer).
+            « contents » place les boutons et les panneaux dans la même grille ;
+            « order » met les quatre boutons avant le panneau affiché.
+          -->
+          <div role="radiogroup" aria-labelledby="thematiques-titre" class="relative mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
+            {THEMATIQUES.map((t, i) => {
+              const { label, description, photo } = THEMATIQUE_INFO[t];
+              return (
+                <div class="contents">
+                  <input type="radio" name="thematique" id={`thematique-${t}`} checked={i === 0} class="peer sr-only" />
+                  <label
+                    for={`thematique-${t}`}
+                    class="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-border-strong bg-surface px-2 text-center text-[15px] font-semibold text-text transition hover:border-primary peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus"
+                  >
+                    {label}
+                  </label>
+                  <article class="relative order-1 col-span-full mt-1 hidden overflow-hidden rounded-3xl bg-surface peer-checked:block md:text-white">
+                    <Image
+                      src={photo.src}
+                      alt={photo.alt}
+                      widths={[640, 1280]}
+                      sizes="(min-width: 1280px) 1200px, 100vw"
+                      class="aspect-3/2 w-full object-cover md:aspect-auto md:h-[500px]"
+                    />
+                    <!-- Mobile : texte sous la photo. md et plus : texte sur la photo assombrie. -->
+                    <div class="flex flex-col gap-5 p-6 md:absolute md:inset-0 md:flex-row md:items-end md:justify-between md:gap-10 md:bg-linear-to-t md:from-black/85 md:via-black/45 md:to-transparent md:p-9">
+                      <div class="max-w-xl">
+                        <h4 class="text-2xl font-bold md:text-5xl">{label}</h4>
+                        <p class="mt-2 leading-relaxed">{description}</p>
+                        <p class="mt-4">
+                          <b class="font-semibold">Dès {formatPrix(TARIFS["demi-journee"].des)} par personne</b><br />
+                          Seul ou à plusieurs. Sortie confirmée à partir de {phare.data.groupe.min} inscrits.
+                        </p>
+                      </div>
+                      <div class="shrink-0 text-center">
+                        <Button href={`/contact?sortie=thematique-${t}`} variant="secondary" class="w-full">
+                          M'inscrire à une sortie
+                        </Button>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div id="privatiser" class="mt-6 scroll-mt-28 overflow-hidden rounded-3xl bg-primary text-white md:grid md:grid-cols-2">
+          <Image
+            src={phare.data.couverture.src}
+            alt={phare.data.couverture.alt}
+            widths={[640, 960]}
+            sizes="(min-width: 768px) 50vw, 100vw"
+            class="aspect-video h-full w-full object-cover object-bottom md:aspect-auto"
+          />
+          <div class="p-6 md:p-9">
+            <h3 class="text-2xl font-bold md:text-3xl">Une sortie rien que pour vous</h3>
+            <p class="mt-2 leading-relaxed text-white/90">
+              Entre amis, en famille, entre collègues : vous venez avec votre groupe, je m'occupe du reste.
+            </p>
+            <dl class="mt-5 grid grid-cols-2 divide-x divide-white/30 border-y border-white/30 py-4">
+              {phare.data.formules.map((f) => (
+                <div class="not-first:pl-4">
+                  <dt>{FORMAT_LABEL[f.format]}</dt>
+                  <dd class="whitespace-nowrap">
+                    dès <b class="text-3xl font-bold">{formatPrix(TARIFS_PRIVATIF[f.format])}</b>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p class="mt-3 text-white/90">
+              Prix pour le groupe{phare.data.groupe.max && `, jusqu'à ${phare.data.groupe.max} personnes`}.
+            </p>
+            <Button href={`/contact?sortie=${phare.id}&formule=privatif`} variant="secondary" class="mt-5 w-full">
+              Privatiser une sortie
+            </Button>
             <a
               href={sortieHref(phare)}
-              class="mt-4 inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4 hover:text-secondary"
+              class="mt-2 flex min-h-11 items-center justify-center font-semibold underline underline-offset-4 hover:text-secondary"
             >
               Comment ça se passe
             </a>
-          </div>
-
-          <div class="flex flex-col gap-5 p-6 md:p-9">
-            <ul class="grid gap-4 sm:grid-cols-2">
-              {phare.data.formules.map((f) => (
-                <li class="rounded-2xl bg-background p-5">
-                  <h4 class="text-lg font-bold text-text">{FORMAT_LABEL[f.format]}</h4>
-                  {f.duree && <p class="text-sm text-text-muted">{f.duree}</p>}
-                  <p class="mt-3 text-sm text-text-muted">
-                    dès <b class="text-4xl font-bold text-primary">{formatPrix(f.prix.des)}</b> par personne
-                  </p>
-                </li>
-              ))}
-            </ul>
-            <div class="mt-auto flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <p class="font-medium text-text">
-                {phare.data.groupe.max
-                  ? `De ${phare.data.groupe.min} à ${phare.data.groupe.max} personnes`
-                  : `À partir de ${phare.data.groupe.min} personnes`}
-                {" · "}{NIVEAU_LABEL[phare.data.niveau].toLowerCase()}
-              </p>
-              <Button href={`/contact?sortie=${phare.id}&groupe=1`} variant="secondary" class="w-full shrink-0 sm:w-auto">
-                Proposer une date
-              </Button>
-            </div>
           </div>
         </div>
       </Container>
     </section>
   )}
 
-  <!-- ========== FORMULES, ou idées s'il y a une sortie phare ========== -->
+  <!-- ========== FORMULES, ou sorties par massif s'il y a une sortie phare ========== -->
   {(!phare || formules.length > 0) && (
   <section id={phare ? "idees" : "formules"} aria-labelledby="formules-titre" class="bg-surface py-14 md:py-28">
     <Container>
       {phare ? (
         <SectionTitle
           id="formules-titre"
-          eyebrow="Quelques idées"
           title="Où pourrait-on aller ?"
-          description="Des exemples de sorties, aux mêmes tarifs."
+          description="Chaque lieu a sa fiche : ambiance, programme, niveau. Je confirme l'itinéraire selon la saison, la météo et le groupe."
         />
       ) : (
         <SectionTitle id="formules-titre" eyebrow="Les formules" title={info.page.formules} />
@@ -268,33 +328,14 @@ const classeFiltre =
         </div>
       ) : (
         <>
-          <!--
-            Amélioration progressive : la barre est masquée (hidden) tant que
-            le script ne l'a pas activée. Sans JavaScript, toutes les formules
-            restent visibles et aucun bouton inutile n'est affiché.
-          -->
-          {avecMassifs && (
-            <div data-filtre hidden class="mt-6 md:mt-9">
-              <div role="group" aria-label="Filtrer par massif" class="flex flex-wrap gap-2 md:gap-2.5">
-                <button type="button" data-filtre-valeur="" aria-pressed="true" class={classeFiltre}>
-                  Tous
-                </button>
-                {massifs.map((m) => (
-                  <button type="button" data-filtre-valeur={m} aria-pressed="false" class={classeFiltre}>
-                    {MASSIF_INFO[m].label}
-                  </button>
-                ))}
-              </div>
-              <p data-filtre-compte aria-live="polite" class="mt-3 text-sm text-text-muted"></p>
-            </div>
-          )}
-
-          {formules.length > 0 && (
+          {phare ? (
+            <SortiesParMassif sorties={formules} />
+          ) : (
             <>
               <!-- Mobile : cartes compactes empilées. -->
               <ul data-formules-liste="mobile" class="mt-5 flex flex-col gap-2 md:hidden">
                 {formules.map((s) => (
-                  <li data-formule={s.id} data-massif={s.data.lieu?.massif}>
+                  <li data-formule>
                     <SortieCardCompacte sortie={s} />
                   </li>
                 ))}
@@ -303,8 +344,8 @@ const classeFiltre =
               <!-- md et plus : cartes complètes. -->
               <ul data-formules-liste="desktop" class="mt-8 hidden gap-6 md:grid md:grid-cols-2 lg:grid-cols-3">
                 {formules.map((s) => (
-                  <li class="grid" data-formule={s.id} data-massif={s.data.lieu?.massif}>
-                    <SortieCard sortie={s} idee={phare !== undefined} />
+                  <li class="grid" data-formule>
+                    <SortieCard sortie={s} />
                   </li>
                 ))}
               </ul>
@@ -313,7 +354,7 @@ const classeFiltre =
 
           <!--
             Encart de fin de liste : la porte de sortie pour une envie qui ne
-            figure pas dans les formules. Visible quel que soit le filtre.
+            figure pas dans la liste. Visible quel que soit le filtre.
             Bordure en pointillés et fond clair : il se distingue des cartes de
             sortie et ne leur fait pas concurrence.
           -->
@@ -442,62 +483,6 @@ const classeFiltre =
 
 <script>
   /*
-   * Filtre des idées par massif.
-   *
-   * - Amélioration progressive : sans ce script, la barre de filtre reste
-   *   masquée et toutes les formules sont visibles.
-   * - L'état est gardé dans l'URL (?massif=bauges) : la page filtrée se
-   *   partage et survit au rechargement.
-   * - Chaque formule existe deux fois dans le DOM (liste mobile et liste
-   *   desktop, l'une en display:none) : on compte les identifiants uniques.
-   */
-  const filtre = document.querySelector<HTMLElement>("[data-filtre]");
-
-  if (filtre) {
-    const boutons = [...filtre.querySelectorAll<HTMLButtonElement>("[data-filtre-valeur]")];
-    const compte = filtre.querySelector<HTMLElement>("[data-filtre-compte]");
-    const formules = [...document.querySelectorAll<HTMLElement>("[data-formule]")];
-
-    const libelles = new Map(boutons.map((b) => [b.dataset.filtreValeur ?? "", b.textContent?.trim() ?? ""]));
-    const valeurs = new Set(libelles.keys());
-
-    const appliquer = (valeur: string) => {
-      const visibles = new Set<string>();
-
-      formules.forEach((li) => {
-        const correspond = valeur === "" || li.dataset.massif === valeur;
-        li.hidden = !correspond;
-        if (correspond && li.dataset.formule) visibles.add(li.dataset.formule);
-      });
-
-      boutons.forEach((b) => {
-        b.setAttribute("aria-pressed", String((b.dataset.filtreValeur ?? "") === valeur));
-      });
-
-      if (compte) {
-        const n = visibles.size;
-        compte.textContent = `${n} idée${n > 1 ? "s" : ""}` + (valeur ? ` · ${libelles.get(valeur)}` : "");
-      }
-
-      const url = new URL(window.location.href);
-      if (valeur) url.searchParams.set("massif", valeur);
-      else url.searchParams.delete("massif");
-      history.replaceState(null, "", url);
-    };
-
-    boutons.forEach((b) => {
-      b.addEventListener("click", () => appliquer(b.dataset.filtreValeur ?? ""));
-    });
-
-    filtre.hidden = false;
-
-    const initiale = new URL(window.location.href).searchParams.get("massif") ?? "";
-    appliquer(valeurs.has(initiale) ? initiale : "");
-  }
-</script>
-
-<script>
-  /*
    * Les cartes de sorties apparaissent au défilement.
    */
   import { gsap } from "gsap";
@@ -540,16 +525,7 @@ const classeFiltre =
           start: "top 85%",
           once: true,
           onEnter: () => {
-            // Le tri se fait au moment de l'entrée, pas au chargement : si le
-            // filtre a changé entre-temps (clic sur un massif), seules les
-            // cartes réellement affichées comptent dans le décalage.
-            const visibles = cartes.filter((carte) => !carte.hidden);
-            const masquees = cartes.filter((carte) => carte.hidden);
-
-            // Les cartes masquées par le filtre retrouvent leur état normal,
-            // pour réapparaître sans animation si le filtre change ensuite.
-            gsap.set(masquees, { clearProps: "opacity,transform" });
-            gsap.to(visibles, {
+            gsap.to(cartes, {
               opacity: 1,
               y: 0,
               duration: 0.5,

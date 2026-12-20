@@ -12,10 +12,11 @@ import { UNIVERS_INFO } from "../../../lib/univers";
 import { THEMATIQUE_INFO } from "../../../lib/thematiques";
 import { MASSIF_INFO } from "../../../lib/massifs";
 import { TITRE_MAJ } from "../../../lib/statut";
-import { getSorties, getSortiesProches, libelleFormats, thematiquesAbordees, type Sortie } from "../../../lib/sorties";
+import { getSorties, getSortiesProches, formatsProposes, libelleFormats, thematiquesAbordees, type Sortie } from "../../../lib/sorties";
 import {
   FORMAT_LABEL,
   NIVEAU_LABEL,
+  TARIFS_PRIVATIF,
   formatPrix,
   formatNombre,
   formatPeriode,
@@ -74,6 +75,36 @@ const prochainsDeparts = data.departs
   .slice(0, 3);
 
 const contactHref = `/contact?sortie=${sortie.id}`;
+
+/*
+ * Une randonnée se rejoint (prix par personne) ou se privatise (prix du groupe).
+ * Vide pour les autres univers, qui gardent les boutons de réservation.
+ */
+const durees =
+  data.univers === "randonnee"
+    ? formatsProposes(sortie).flatMap((format) =>
+        format === "demi-journee" || format === "journee"
+          ? [{
+              format,
+              groupe: data.formules.find((f) => f.format === format)?.prix.des ?? data.prix.des,
+              privatif: TARIFS_PRIVATIF[format],
+            }]
+          : [],
+      )
+    : [];
+
+const options = [
+  { valeur: "groupe", label: "Rejoindre un groupe", unite: `par personne, confirmée à partir de ${data.groupe.min} inscrits` },
+  { valeur: "privatif", label: "Privatiser", unite: "pour votre groupe" },
+] as const;
+
+/* Le prix affiché suit la durée cochée, sans JavaScript. Classes entières : Tailwind les détecte. */
+const PRIX_SI_COCHE = {
+  "demi-journee": "hidden group-has-[[value=demi-journee]:checked]:inline",
+  journee: "hidden group-has-[[value=journee]:checked]:inline",
+};
+const classeChoix =
+  "block h-full cursor-pointer rounded-2xl border border-border-strong p-3.5 transition hover:border-primary has-checked:border-primary has-checked:bg-background has-checked:ring-1 has-checked:ring-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus";
 
 const proches = await getSortiesProches(sortie);
 ---
@@ -305,15 +336,27 @@ const proches = await getSortiesProches(sortie);
             </p>
           </div>
         )}
+
+        <!-- Mobile : reste en bas de l'écran pendant la lecture, jusqu'au bloc de réservation. -->
+        {durees.length > 0 && (
+          <div class="sticky bottom-0 z-10 -mx-6 flex items-center justify-between gap-4 border-t border-border bg-surface px-6 py-3 lg:hidden">
+            <p class="text-sm text-text-muted">
+              <b class="block text-lg leading-tight text-text">Dès {formatPrix(data.prix.des)}</b> par personne
+            </p>
+            <Button href="#reserver" variant="secondary">Demander cette sortie</Button>
+          </div>
+        )}
       </div>
 
       <!-- ========== RÉSERVATION ========== -->
       <aside
+        id="reserver"
         aria-labelledby="reserver-titre"
-        class="flex flex-col gap-5 rounded-3xl border border-border bg-surface p-7 shadow-lg shadow-primary/5 lg:sticky lg:top-28"
+        class="flex scroll-mt-28 flex-col gap-5 rounded-3xl border border-border bg-surface p-7 shadow-lg shadow-primary/5 lg:sticky lg:top-28"
       >
         <h2 id="reserver-titre" class="sr-only">Réserver</h2>
 
+        {durees.length === 0 && (
         <div>
           <div class="flex items-baseline justify-between gap-3">
             <span class="text-sm text-text-muted">Dès, par personne</span>
@@ -325,6 +368,7 @@ const proches = await getSortiesProches(sortie);
             </p>
           )}
         </div>
+        )}
 
         <div>
           <h3 class="text-base font-semibold text-text">Prochains départs</h3>
@@ -350,7 +394,38 @@ const proches = await getSortiesProches(sortie);
           )}
         </div>
 
-        {prochainsDeparts.length > 0 ? (
+        {durees.length > 0 ? (
+          <form action="/contact" method="get" class="group flex flex-col gap-5">
+            <!-- Les choix partent dans l'URL : /contact s'en sert pour préremplir la demande. -->
+            <input type="hidden" name="sortie" value={sortie.id} />
+            <fieldset>
+              <legend class="mb-2 font-semibold text-text">Votre durée</legend>
+              <div class="grid grid-cols-2 gap-2">
+                {durees.map(({ format }, i) => (
+                  <label class={classeChoix}>
+                    <input type="radio" name="format" value={format} checked={i === 0} class="sr-only" />
+                    <span class="font-semibold text-text">{FORMAT_LABEL[format]}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend class="mb-2 font-semibold text-text">Votre formule</legend>
+              <div class="grid gap-2">
+                {options.map(({ valeur, label, unite }) => (
+                  <label class={classeChoix}>
+                    <input type="radio" name="formule" value={valeur} checked={(valeur === "privatif") === data.phare} class="sr-only" />
+                    <span class="block font-semibold text-text">{label}</span>
+                    <span class="text-sm text-text-muted">
+                      Dès {durees.map((d) => <b class={`text-primary ${PRIX_SI_COCHE[d.format]}`}>{formatPrix(d[valeur])}</b>)} {unite}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <Button variant="secondary" class="w-full cursor-pointer">Demander cette sortie</Button>
+          </form>
+        ) : prochainsDeparts.length > 0 ? (
           <div class="flex flex-col gap-3">
             <Button href={contactHref} class="w-full">Réserver une date</Button>
             <Button href={`${contactHref}&groupe=1`} variant="ghost" class="w-full">

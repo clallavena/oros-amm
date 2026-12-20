@@ -79,6 +79,9 @@ export const TARIFS = {
   journee: { des: 70, jusqua: 90 },
 };
 
+/** Prix « dès » d'une randonnée privatisée, pour tout le groupe. SEUL endroit à modifier. */
+export const TARIFS_PRIVATIF = { "demi-journee": 150, journee: 250 };
+
 /* ---------- Mise en forme ---------- */
 
 const euros = new Intl.NumberFormat("fr-FR", {

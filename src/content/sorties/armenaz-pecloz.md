@@ -8,7 +8,7 @@ univers: randonnee
 format: journee
 niveau: soutenu
 lieu:
-  massif: "des Bauges"
+  massif: bauges
   depart: "vers École ou Jarsy"  # À VÉRIFIER
 duree: "≈ 7 à 8 h de marche"  # À VÉRIFIER
 distanceKm: 13.5  # À VÉRIFIER
@@ -17,9 +17,6 @@ altitudeMaxM: 2197  # À VÉRIFIER
 groupe:
   min: 4
   max: 8  # À VÉRIFIER
-prix:
-  des: 70  # À VÉRIFIER
-  jusqua: 90  # À VÉRIFIER
 thematiques: [faune, milieu]
 couverture:  # À CONFIRMER : photos bien prises à Armenaz / Pécloz ?
   src: ../../images/sorties/bauges/IMG_20260812_073630.jpg

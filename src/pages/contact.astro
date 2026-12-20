@@ -39,7 +39,7 @@ const titrePage = isSent
  * Liste des sorties, groupées par univers, générée depuis la collection :
  * une nouvelle sortie apparaît ici sans toucher au formulaire.
  * Les valeurs (sortie.id) sont celles que la fiche envoie dans l'URL :
- * /contact?sortie=balade-decouverte
+ * /contact?sortie=sortie-en-montagne
  */
 const sorties = await getSorties();
 
@@ -349,7 +349,7 @@ const etiquette = "text-sm font-semibold text-text";
 
   if (form) {
     /* ---------- Pré-remplissage depuis l'URL ---------- */
-    // Ex. : /contact?sortie=balade-decouverte&groupe=1 (boutons des fiches et de /groupes)
+    // Ex. : /contact?sortie=sortie-en-montagne&groupe=1 (boutons des fiches et de /groupes)
     const params = new URLSearchParams(window.location.search);
 
     const select = form.querySelector<HTMLSelectElement>("#sortie");

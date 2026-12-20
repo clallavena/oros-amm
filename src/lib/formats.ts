@@ -68,6 +68,17 @@ export const FORMAT_INFO: Record<Format, FormatInfo> = {
   },
 };
 
+/* ---------- Tarifs ---------- */
+
+/**
+ * Prix par personne des sorties à la demi-journée et à la journée.
+ * SEUL endroit à modifier : toute fiche sans `prix` les reprend.
+ */
+export const TARIFS = {
+  "demi-journee": { des: 35, jusqua: 50 },
+  journee: { des: 70, jusqua: 90 },
+};
+
 /* ---------- Mise en forme ---------- */
 
 const euros = new Intl.NumberFormat("fr-FR", {

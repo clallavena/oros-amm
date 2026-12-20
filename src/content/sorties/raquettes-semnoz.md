@@ -6,7 +6,7 @@ univers: hiver
 format: demi-journee
 niveau: facile
 lieu:
-  massif: "des Bauges"
+  massif: bauges
   depart: "plateau du Semnoz"  # À VÉRIFIER
 altitudeMaxM: 1699  # À VÉRIFIER
 groupe:

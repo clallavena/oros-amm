@@ -8,7 +8,7 @@ univers: itinerance
 format: itinerance
 niveau: modere
 lieu:
-  massif: "des Bornes"
+  massif: bornes-aravis
   depart: "La Blonnière (Dingy-Saint-Clair)"  # À VÉRIFIER
 duree: "2 j · 1 nuit"  # À VÉRIFIER
 marcheParJour: "≈ 3 à 4 h"  # À VÉRIFIER

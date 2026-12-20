@@ -6,26 +6,21 @@ univers: randonnee
 format: demi-journee
 niveau: adapte
 lieu:
-  massif: "des Bauges"
+  massif: bauges
   depart: "vers Jarsy"  # À VÉRIFIER
 groupe:
   min: 4
   max: 8  # À VÉRIFIER
-prix:
-  des: 35  # À VÉRIFIER
-  jusqua: 90  # À VÉRIFIER
 formules:
   - format: demi-journee
     duree: "≈ 3 h de marche"  # À VÉRIFIER
     distanceKm: 6  # À VÉRIFIER
     deniveleM: 350  # À VÉRIFIER
-    prix: { des: 35, jusqua: 50 }  # À VÉRIFIER
     texte: "Une montée progressive vers les alpages, avec le temps de s'arrêter pour observer."
   - format: journee
     duree: "≈ 6 h de marche"  # À VÉRIFIER
     distanceKm: 13  # À VÉRIFIER
     deniveleM: 1100  # À VÉRIFIER
-    prix: { des: 70, jusqua: 90 }  # À VÉRIFIER
     texte: "On poursuit vers les hauteurs, jusqu'à la pointe de Chaurionde (2 173 m) si le groupe et les conditions le permettent."
 thematiques: [faune, milieu, vie-en-montagne]
 couverture:  # À CONFIRMER : est-ce bien le vallon d'Orgeval ?

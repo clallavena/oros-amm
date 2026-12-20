@@ -6,8 +6,7 @@ description: "Un itinéraire en boucle, de refuge en refuge, avec un sac allég�
 univers: itinerance
 format: itinerance
 niveau: soutenu
-lieu:
-  massif: "[Massif à compléter]"
+# lieu: { massif: … }  # voir src/lib/massifs.ts
 duree: "3 j · 2 nuits"
 deniveleM: 900 # TODO : D+ par jour, provisoire
 groupe:

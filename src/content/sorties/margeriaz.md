@@ -6,27 +6,22 @@ univers: randonnee
 format: demi-journee
 niveau: modere
 lieu:
-  massif: "des Bauges"
+  massif: bauges
   depart: "station d'Aillon-Margériaz"  # À VÉRIFIER
 altitudeMaxM: 1845  # À VÉRIFIER
 groupe:
   min: 4
   max: 8  # À VÉRIFIER
-prix:
-  des: 35  # À VÉRIFIER
-  jusqua: 90  # À VÉRIFIER
 formules:
   - format: demi-journee
     duree: "≈ 3 h de marche"  # À VÉRIFIER
     distanceKm: 5  # À VÉRIFIER
     deniveleM: 250  # À VÉRIFIER
-    prix: { des: 35, jusqua: 50 }  # À VÉRIFIER
     texte: "Le sentier des tannes et des glacières, pour comprendre comment l'eau façonne la montagne."
   - format: journee
     duree: "≈ 5 h de marche"  # À VÉRIFIER
     distanceKm: 9  # À VÉRIFIER
     deniveleM: 515  # À VÉRIFIER
-    prix: { des: 70, jusqua: 90 }  # À VÉRIFIER
     texte: "Les tannes le matin, puis la montée au sommet (1 845 m) et son panorama."
 thematiques: [flore, milieu]
 couverture:  # PHOTO PROVISOIRE : à remplacer par une photo du lieu

@@ -13,6 +13,12 @@ import mdx from "@astrojs/mdx";
 export default defineConfig({
   site: 'https://www.orosens.fr',
   trailingSlash: 'never',
+  // Anciennes fiches génériques, fusionnées dans sortie-en-montagne.
+  redirects: {
+    '/sorties/randonnee/balade-decouverte': '/sorties/randonnee/sortie-en-montagne',
+    '/sorties/randonnee/immersion-nature': '/sorties/randonnee/sortie-en-montagne',
+    '/sorties/randonnee/sortie-personnalisee': '/sorties/randonnee/sortie-en-montagne',
+  },
   fonts: [{
     provider: fontProviders.fontsource(),
     name: "Epilogue",

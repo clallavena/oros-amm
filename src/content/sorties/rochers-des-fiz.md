@@ -9,7 +9,7 @@ univers: itinerance
 format: itinerance
 niveau: modere
 lieu:
-  massif: "du Haut-Giffre"
+  massif: haut-giffre
   depart: "Le Lignon (Sixt-Fer-à-Cheval)"  # À VÉRIFIER
 duree: "2 j · 1 nuit"  # À VÉRIFIER
 marcheParJour: "≈ 4 à 5 h"  # À VÉRIFIER

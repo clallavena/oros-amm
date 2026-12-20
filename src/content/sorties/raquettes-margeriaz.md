@@ -6,7 +6,7 @@ univers: hiver
 format: journee
 niveau: modere
 lieu:
-  massif: "des Bauges"
+  massif: bauges
   depart: "station d'Aillon-Margériaz"  # À VÉRIFIER
 duree: "≈ 4 à 5 h de marche"  # À VÉRIFIER
 distanceKm: 9  # À VÉRIFIER

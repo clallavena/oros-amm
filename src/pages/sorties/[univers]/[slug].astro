@@ -10,6 +10,7 @@ import { Image } from "astro:assets";
 import { render } from "astro:content";
 import { UNIVERS_INFO } from "../../../lib/univers";
 import { THEMATIQUE_INFO } from "../../../lib/thematiques";
+import { MASSIF_INFO } from "../../../lib/massifs";
 import { TITRE_MAJ } from "../../../lib/statut";
 import { getSorties, getSortiesProches, libelleFormats, thematiquesAbordees, type Sortie } from "../../../lib/sorties";
 import {
@@ -136,7 +137,7 @@ const proches = await getSortiesProches(sortie);
             <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
             <circle cx="12" cy="9.5" r="2.5" />
           </svg>
-          Massif {data.lieu.massif}
+          {MASSIF_INFO[data.lieu.massif].complet}
           {data.lieu.depart && <> · Départ {data.lieu.depart}</>}
         </p>
       )}

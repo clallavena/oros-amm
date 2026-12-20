@@ -4,7 +4,8 @@ import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 
 import { UNIVERS } from "./lib/univers";
-import { FORMATS, NIVEAUX } from "./lib/formats";
+import { FORMATS, NIVEAUX, TARIFS } from "./lib/formats";
+import { MASSIFS } from "./lib/massifs";
 import { THEMATIQUES } from "./lib/thematiques";
 
 /* Carnet (ex-blog) : récits et conseils. Dossier : src/content/carnet/ */
@@ -26,7 +27,7 @@ const carnet = defineCollection({
 /*
  * Une sortie = un fichier .md dans src/content/sorties/.
  * Le nom du fichier devient l'identifiant et la fin de l'URL :
- * balade-decouverte.md → /sorties/<univers>/balade-decouverte
+ * semnoz.md → /sorties/<univers>/semnoz
  *
  * Frontmatter : tout ce qui s'affiche dans un bloc structuré
  * (chiffres clés, prix, programme…).
@@ -65,7 +66,7 @@ const sorties = defineCollection({
 
       lieu: z
         .object({
-          massif: z.string(),
+          massif: z.enum(MASSIFS),
           depart: z.string().optional(),
         })
         .optional(),
@@ -87,12 +88,13 @@ const sorties = defineCollection({
           error: "groupe.min doit être inférieur ou égal à groupe.max",
         }),
 
-      prix,
+      /** Absent = tarif commun de la demi-journée ou de la journée (TARIFS). */
+      prix: prix.optional(),
 
       /**
        * Durées proposées, quand une même sortie existe en demi-journée ET en
        * journée. Vide = une seule durée, décrite par les champs ci-dessus.
-       * Sinon, `format` et `prix.des` reprennent la formule la moins chère.
+       * Sinon, le prix de la sortie se déduit des formules.
        */
       formules: z
         .array(
@@ -101,7 +103,8 @@ const sorties = defineCollection({
             duree: z.string().optional(),
             distanceKm: z.number().positive().optional(),
             deniveleM: z.number().int().nonnegative().optional(),
-            prix,
+            /** Absent = tarif commun (TARIFS). */
+            prix: prix.optional(),
             /** Ce qu'on fait dans cette formule, en une ou deux phrases. */
             texte: z.string(),
           }),
@@ -110,7 +113,7 @@ const sorties = defineCollection({
 
       /**
        * Thématiques de découverte (lib/thematiques.ts) : faune, flore,
-       * milieu, vie-en-montagne. Servent au filtre de la page d'univers.
+       * milieu, vie-en-montagne. Affichées sur la fiche.
        * Une valeur inconnue fait échouer le build.
        */
       thematiques: z.array(z.enum(THEMATIQUES)).default([]),
@@ -170,19 +173,35 @@ const sorties = defineCollection({
       /** Conditions d'annulation, en une phrase. */
       annulation: z.string().optional(),
 
+      /**
+       * Sortie générique mise en avant en tête de sa page d'univers ;
+       * les autres sorties y deviennent des idées. Une seule par univers.
+       */
+      phare: z.boolean().default(false),
+
       /** Ordre d'affichage dans les listes (petit = en premier). */
       ordre: z.number().int().default(0),
       /** true = la sortie n'est pas publiée (visible seulement avec `astro dev`). */
       brouillon: z.boolean().default(false),
     })
-      .refine(
-        ({ formules, format, prix }) => {
-          if (formules.length === 0) return true;
-          const moinsChere = formules.reduce((a, b) => (b.prix.des < a.prix.des ? b : a));
-          return format === moinsChere.format && prix.des === moinsChere.prix.des;
-        },
-        { error: "format et prix.des doivent reprendre la formule la moins chère" },
-      );
+      // Complète les prix absents avec les tarifs communs : les pages ont toujours un prix.
+      .transform((data, ctx) => {
+        const formules = data.formules.map((f) => ({ ...f, prix: f.prix ?? TARIFS[f.format] }));
+        const tarif =
+          data.format === "demi-journee" || data.format === "journee" ? TARIFS[data.format] : undefined;
+        const prix =
+          formules.length > 0
+            ? {
+                des: Math.min(...formules.map((f) => f.prix.des)),
+                jusqua: Math.max(...formules.map((f) => f.prix.jusqua ?? f.prix.des)),
+              }
+            : (data.prix ?? tarif);
+        if (!prix) {
+          ctx.addIssue({ code: "custom", path: ["prix"], message: "prix obligatoire pour ce format" });
+          return z.NEVER;
+        }
+        return { ...data, formules, prix };
+      });
   },
 });
 

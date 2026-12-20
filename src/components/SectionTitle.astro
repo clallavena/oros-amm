@@ -15,11 +15,9 @@ interface Props {
   align?: "left" | "center";
   /** id du h2, référencé par aria-labelledby sur la section : unique dans la page. */
   id?: string;
-  /** true = le h2 peut recevoir le focus par script (tabindex="-1"), sans contour visible. */
-  focusable?: boolean;
 }
 
-const { eyebrow, title, description, align = "left", id, focusable = false } = Astro.props;
+const { eyebrow, title, description, align = "left", id } = Astro.props;
 ---
 
 <div class:list={["max-w-2xl", align === "center" && "mx-auto text-center"]}>
@@ -27,11 +25,9 @@ const { eyebrow, title, description, align = "left", id, focusable = false } = A
 
   <h2
     id={id}
-    tabindex={focusable ? -1 : undefined}
     class:list={[
       "text-3xl font-bold leading-tight tracking-tight text-text md:text-4xl",
       eyebrow && "mt-3",
-      focusable && "focus:outline-none",
     ]}
   >
     {title}

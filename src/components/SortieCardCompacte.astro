@@ -10,6 +10,8 @@ import { Image } from "astro:assets";
 import { libelleFormats, sortieHref, type Sortie } from "../lib/sorties";
 import { NIVEAU_LABEL, formatNombre } from "../lib/formats";
 
+import { MASSIF_INFO } from "../lib/massifs";
+
 interface Props {
   sortie: Sortie;
   /** Niveau du titre selon la page : h3 sous un h2 de section. */
@@ -35,7 +37,7 @@ const estRenseigne = (x: string | false | undefined): x is string => Boolean(x);
 const meta = [
   libelleFormats(sortie),
   data.duree,
-  data.lieu && `Massif ${data.lieu.massif}`,
+  data.lieu && MASSIF_INFO[data.lieu.massif].complet,
 ]
   .filter(estRenseigne)
   .join(" · ");

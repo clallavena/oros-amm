@@ -1,14 +1,12 @@
 ---
 /*
  * Page d'un univers : /sorties/randonnee, /sorties/hiver, /sorties/itinerance.
- * Design : planches « 2 · Univers Randonnée & découverte » et
- * « 3 · Univers Itinérance & refuges » (desktop et mobile).
  *
  * Un seul gabarit pour les trois univers. Ce qui change d'un univers à
  * l'autre vient de deux sources :
  * - les textes éditoriaux : UNIVERS_INFO[univers].page (lib/univers.ts) ;
  * - tout le reste est calculé depuis le contenu publié (formats, prix,
- *   thématiques, sur-mesure) : ajouter un .md met la page à jour.
+ *   massifs, sortie phare) : ajouter un .md met la page à jour.
  *
  * Les pages sont générées depuis la liste UNIVERS, pas depuis le contenu :
  * un univers sans sortie a quand même sa page (avec un message « bientôt »).
@@ -23,9 +21,9 @@ import SortieCardCompacte from "../../../components/SortieCardCompacte.astro";
 import { Image } from "astro:assets";
 
 import { UNIVERS, UNIVERS_INFO, type Univers } from "../../../lib/univers";
-import { THEMATIQUE_INFO } from "../../../lib/thematiques";
-import { getSorties, resumer, thematiquesAbordees } from "../../../lib/sorties";
-import { FORMAT_INFO, FORMAT_LABEL, formatPrix, type Format } from "../../../lib/formats";
+import { MASSIFS, MASSIF_INFO } from "../../../lib/massifs";
+import { getSorties, resumer, sortieHref } from "../../../lib/sorties";
+import { FORMAT_INFO, FORMAT_LABEL, NIVEAU_LABEL, formatPrix, type Format } from "../../../lib/formats";
 import { getRecits } from "../../../lib/carnet";
 import ListeRecits from "../../../components/ListeRecits.astro";
 import AppelContact from "../../../components/AppelContact.astro";
@@ -52,15 +50,13 @@ const toutes = await getSorties();
 const sorties = toutes.filter((s) => s.data.univers === univers);
 
 /*
- * Toutes les sorties de l'univers sont proposées, sur-mesure compris.
- * Le sur-mesure aborde toutes les thématiques (thematiquesAbordees) : il reste
- * visible quel que soit le filtre, pour qui veut construire sa sortie autour
- * d'un thème.
- *
- * Les sorties « fixes » (hors sur-mesure) servent aux pastilles de formats
- * du hero : « Demi-journée ou journée », sans « sur mesure ».
+ * La sortie phare (générique) passe en premier, avec les tarifs ; les autres
+ * deviennent des idées de lieux. Sans phare, toutes sont des formules.
  */
-const formules = sorties;
+const phare = sorties.find((s) => s.data.phare);
+const formules = sorties.filter((s) => s !== phare);
+
+/* Les sorties « fixes » (hors sur-mesure) servent aux pastilles de formats du hero. */
 const sortiesFixes = sorties.filter((s) => s.data.format !== "sur-mesure");
 
 const resume = resumer(sorties);
@@ -86,21 +82,9 @@ const enBref = [
   resume.prixDes !== undefined && `Dès ${formatPrix(resume.prixDes)}`,
 ].filter(estRenseigne);
 
-/*
- * Thématiques abordées dans l'univers, sur-mesure compris : s'il existe, il
- * les apporte toutes, et chacune a donc au moins une formule. La section et
- * le filtre n'apparaissent qu'à partir de deux thématiques, et seulement
- * en randonnée : ailleurs, on choisit un parcours, pas un thème.
- */
-const thematiques = resume.thematiques.map((t) => ({
-  id: t,
-  ...THEMATIQUE_INFO[t],
-  nombre: formules.filter((s) => thematiquesAbordees(s).includes(t)).length,
-}));
-const avecThematiques = univers === "randonnee" && thematiques.length >= 2;
-
-const NOMBRES = ["Zéro", "Une", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept"];
-const titreThematiques = `${NOMBRES[thematiques.length] ?? thematiques.length} façons de lire la montagne`;
+/* Filtre des idées par massif : utile à partir de deux massifs. */
+const massifs = MASSIFS.filter((m) => formules.some((s) => s.data.lieu?.massif === m));
+const avecMassifs = phare !== undefined && massifs.length >= 2;
 
 /* Les deux autres univers, avec ce qu'on peut en dire aujourd'hui. */
 const autres = UNIVERS.filter((u) => u !== univers).map((u) => {
@@ -199,89 +183,77 @@ const classeFiltre =
 
       <div class="mt-6 flex flex-col gap-3 motion-safe:animate-apparition motion-safe:[animation-delay:220ms] sm:flex-row sm:flex-wrap md:mt-8">
         <Button href="#formules" variant="secondary" size="lg">Voir les formules</Button>
-        <!--
-          Second bouton : avec des thématiques, il y mène (masqué sur mobile,
-          où elles suivent juste le hero). Sans thématiques (itinérance, hiver),
-          il propose directement de demander des dates.
-        -->
-        {avecThematiques ? (
-          <a
-            href="#thematiques"
-            class="hidden min-h-12 items-center justify-center rounded-full border border-white/60 px-7 font-semibold text-white transition hover:bg-white hover:text-primary sm:inline-flex"
-          >
-            Choisir un thème
-          </a>
-        ) : (
-          <a
-            href="/contact"
-            class="inline-flex min-h-12 items-center justify-center rounded-full border border-white/60 px-7 font-semibold text-white transition hover:bg-white hover:text-primary"
-          >
-            Demander des dates
-          </a>
-        )}
+        <a
+          href="/contact"
+          class="inline-flex min-h-12 items-center justify-center rounded-full border border-white/60 px-7 font-semibold text-white transition hover:bg-white hover:text-primary"
+        >
+          Demander des dates
+        </a>
       </div>
     </Container>
   </section>
 
-  <!-- ========== THÉMATIQUES ========== -->
-  {avecThematiques && (
-    <section id="thematiques" aria-labelledby="thematiques-titre" class="py-14 md:py-28">
+  <!-- ========== SORTIE PHARE ========== -->
+  {phare && (
+    <section id="formules" aria-labelledby="phare-titre" class="py-14 md:py-28">
       <Container>
-        <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <SectionTitle id="thematiques-titre" eyebrow="Découvrir" title={titreThematiques} />
-          <p class="max-w-md leading-relaxed text-text-muted">
-            Chaque sortie a un fil conducteur. Choisissez celui qui vous attire.
-          </p>
-        </div>
+        <SectionTitle id="phare-titre" eyebrow="La formule" title={phare.data.title} />
 
-        <!--
-          Mobile : une liste blanche, une ligne par thématique (picto à gauche).
-          md et plus : des cartes. Chaque thématique mène aux formules filtrées.
-          Sans JavaScript, le lien descend simplement aux formules.
-        -->
-        <ul data-thematiques-liste class="mt-6 overflow-hidden rounded-3xl border border-border bg-surface md:mt-12 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent lg:grid-cols-4">
-          {thematiques.map((t) => (
-            <li data-thematique class="group relative grid grid-cols-[2.75rem_1fr_auto] items-center gap-x-3.5 border-border p-4 not-first:border-t md:flex md:flex-col md:items-start md:gap-3 md:rounded-3xl md:border md:bg-surface md:p-7 md:transition-shadow md:hover:shadow-lg has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-focus has-[a:focus-visible]:ring-inset">
-              <span
-                data-thematique-icone
-                aria-hidden="true"
-                class="row-span-2 flex size-11 items-center justify-center rounded-2xl bg-primary-light/25 text-primary md:size-14"
-              >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="md:size-7">
-                  <path d={t.icone} />
-                </svg>
-              </span>
+        <div class="mt-6 overflow-hidden rounded-3xl border-2 border-primary bg-surface md:mt-10 lg:grid lg:grid-cols-[2fr_3fr]">
+          <div class="bg-primary p-6 text-white md:p-9">
+            <h3 class="text-2xl font-bold leading-snug md:text-3xl">On choisit le lieu ensemble</h3>
+            <p class="mt-3 leading-relaxed text-white/90 md:text-lg">{phare.data.description}</p>
+            <a
+              href={sortieHref(phare)}
+              class="mt-4 inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4 hover:text-secondary"
+            >
+              Comment ça se passe
+            </a>
+          </div>
 
-              <h3 class="font-[family-name:var(--font-epilogue)] text-[17px] font-bold leading-snug text-text md:text-[1.375rem]">
-                <a
-                  href={`?thematique=${t.id}#formules`}
-                  data-choisir-thematique={t.id}
-                  class="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
-                >
-                  {t.label}
-                </a>
-              </h3>
-
-              <p class="col-start-2 text-sm leading-snug text-text-muted md:text-base md:leading-relaxed">
-                {t.description}
+          <div class="flex flex-col gap-5 p-6 md:p-9">
+            <ul class="grid gap-4 sm:grid-cols-2">
+              {phare.data.formules.map((f) => (
+                <li class="rounded-2xl bg-background p-5">
+                  <h4 class="text-lg font-bold text-text">{FORMAT_LABEL[f.format]}</h4>
+                  {f.duree && <p class="text-sm text-text-muted">{f.duree}</p>}
+                  <p class="mt-3 text-sm text-text-muted">
+                    dès <b class="text-4xl font-bold text-primary">{formatPrix(f.prix.des)}</b> par personne
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <div class="mt-auto flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <p class="font-medium text-text">
+                {phare.data.groupe.max
+                  ? `De ${phare.data.groupe.min} à ${phare.data.groupe.max} personnes`
+                  : `À partir de ${phare.data.groupe.min} personnes`}
+                {" · "}{NIVEAU_LABEL[phare.data.niveau].toLowerCase()}
               </p>
-
-              <span aria-hidden="true" class="col-start-3 row-span-2 row-start-1 text-xl text-primary md:hidden">›</span>
-              <span class="mt-auto hidden pt-2 text-sm font-semibold text-primary md:block">
-                {t.nombre} formule{t.nombre > 1 ? "s" : ""} →
-              </span>
-            </li>
-          ))}
-        </ul>
+              <Button href={`/contact?sortie=${phare.id}&groupe=1`} variant="secondary" class="w-full shrink-0 sm:w-auto">
+                Proposer une date
+              </Button>
+            </div>
+          </div>
+        </div>
       </Container>
     </section>
   )}
 
-  <!-- ========== FORMULES ========== -->
-  <section id="formules" aria-labelledby="formules-titre" class="bg-surface py-14 md:py-28">
+  <!-- ========== FORMULES, ou idées s'il y a une sortie phare ========== -->
+  {(!phare || formules.length > 0) && (
+  <section id={phare ? "idees" : "formules"} aria-labelledby="formules-titre" class="bg-surface py-14 md:py-28">
     <Container>
-      <!-- tabindex="-1" : le script y place le focus après un choix de thématique. -->
-      <SectionTitle id="formules-titre" eyebrow="Les formules" title={info.page.formules} focusable />
+      {phare ? (
+        <SectionTitle
+          id="formules-titre"
+          eyebrow="Quelques idées"
+          title="Où pourrait-on aller ?"
+          description="Des exemples de sorties, aux mêmes tarifs."
+        />
+      ) : (
+        <SectionTitle id="formules-titre" eyebrow="Les formules" title={info.page.formules} />
+      )}
 
       {sorties.length === 0 ? (
         <div class="mx-auto mt-10 max-w-xl rounded-3xl border border-border bg-background p-8 text-center md:p-10">
@@ -301,15 +273,15 @@ const classeFiltre =
             le script ne l'a pas activée. Sans JavaScript, toutes les formules
             restent visibles et aucun bouton inutile n'est affiché.
           -->
-          {avecThematiques && formules.length > 0 && (
+          {avecMassifs && (
             <div data-filtre hidden class="mt-6 md:mt-9">
-              <div role="group" aria-label="Filtrer par thème" class="flex flex-wrap gap-2 md:gap-2.5">
+              <div role="group" aria-label="Filtrer par massif" class="flex flex-wrap gap-2 md:gap-2.5">
                 <button type="button" data-filtre-valeur="" aria-pressed="true" class={classeFiltre}>
-                  Toutes
+                  Tous
                 </button>
-                {thematiques.map((t) => (
-                  <button type="button" data-filtre-valeur={t.id} aria-pressed="false" class={classeFiltre}>
-                    {t.label}
+                {massifs.map((m) => (
+                  <button type="button" data-filtre-valeur={m} aria-pressed="false" class={classeFiltre}>
+                    {MASSIF_INFO[m].label}
                   </button>
                 ))}
               </div>
@@ -322,7 +294,7 @@ const classeFiltre =
               <!-- Mobile : cartes compactes empilées. -->
               <ul data-formules-liste="mobile" class="mt-5 flex flex-col gap-2 md:hidden">
                 {formules.map((s) => (
-                  <li data-formule={s.id} data-thematiques={thematiquesAbordees(s).join(" ")}>
+                  <li data-formule={s.id} data-massif={s.data.lieu?.massif}>
                     <SortieCardCompacte sortie={s} />
                   </li>
                 ))}
@@ -331,8 +303,8 @@ const classeFiltre =
               <!-- md et plus : cartes complètes. -->
               <ul data-formules-liste="desktop" class="mt-8 hidden gap-6 md:grid md:grid-cols-2 lg:grid-cols-3">
                 {formules.map((s) => (
-                  <li class="grid" data-formule={s.id} data-thematiques={thematiquesAbordees(s).join(" ")}>
-                    <SortieCard sortie={s} />
+                  <li class="grid" data-formule={s.id} data-massif={s.data.lieu?.massif}>
+                    <SortieCard sortie={s} idee={phare !== undefined} />
                   </li>
                 ))}
               </ul>
@@ -365,6 +337,7 @@ const classeFiltre =
       )}
     </Container>
   </section>
+  )}
 
   <!-- ========== BIENTÔT (ce que le statut ne permet pas encore) ========== -->
   {bientot && (
@@ -469,11 +442,11 @@ const classeFiltre =
 
 <script>
   /*
-   * Filtre des formules par thématique.
+   * Filtre des idées par massif.
    *
    * - Amélioration progressive : sans ce script, la barre de filtre reste
    *   masquée et toutes les formules sont visibles.
-   * - L'état est gardé dans l'URL (?thematique=faune) : la page filtrée se
+   * - L'état est gardé dans l'URL (?massif=bauges) : la page filtrée se
    *   partage et survit au rechargement.
    * - Chaque formule existe deux fois dans le DOM (liste mobile et liste
    *   desktop, l'une en display:none) : on compte les identifiants uniques.
@@ -484,7 +457,6 @@ const classeFiltre =
     const boutons = [...filtre.querySelectorAll<HTMLButtonElement>("[data-filtre-valeur]")];
     const compte = filtre.querySelector<HTMLElement>("[data-filtre-compte]");
     const formules = [...document.querySelectorAll<HTMLElement>("[data-formule]")];
-    const titreFormules = document.querySelector<HTMLElement>("#formules-titre");
 
     const libelles = new Map(boutons.map((b) => [b.dataset.filtreValeur ?? "", b.textContent?.trim() ?? ""]));
     const valeurs = new Set(libelles.keys());
@@ -493,7 +465,7 @@ const classeFiltre =
       const visibles = new Set<string>();
 
       formules.forEach((li) => {
-        const correspond = valeur === "" || (li.dataset.thematiques ?? "").split(" ").includes(valeur);
+        const correspond = valeur === "" || li.dataset.massif === valeur;
         li.hidden = !correspond;
         if (correspond && li.dataset.formule) visibles.add(li.dataset.formule);
       });
@@ -504,13 +476,12 @@ const classeFiltre =
 
       if (compte) {
         const n = visibles.size;
-        compte.textContent =
-          `${n} formule${n > 1 ? "s" : ""}` + (valeur ? ` · thème « ${libelles.get(valeur)} »` : "");
+        compte.textContent = `${n} idée${n > 1 ? "s" : ""}` + (valeur ? ` · ${libelles.get(valeur)}` : "");
       }
 
       const url = new URL(window.location.href);
-      if (valeur) url.searchParams.set("thematique", valeur);
-      else url.searchParams.delete("thematique");
+      if (valeur) url.searchParams.set("massif", valeur);
+      else url.searchParams.delete("massif");
       history.replaceState(null, "", url);
     };
 
@@ -518,31 +489,16 @@ const classeFiltre =
       b.addEventListener("click", () => appliquer(b.dataset.filtreValeur ?? ""));
     });
 
-    // Cartes de thématiques : on filtre sur place au lieu de recharger la page.
-    document.querySelectorAll<HTMLAnchorElement>("[data-choisir-thematique]").forEach((lien) => {
-      lien.addEventListener("click", (e) => {
-        const valeur = lien.dataset.choisirThematique ?? "";
-        if (!valeurs.has(valeur)) return;
-        e.preventDefault();
-        appliquer(valeur);
-        const reduire = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        titreFormules?.scrollIntoView({ behavior: reduire ? "auto" : "smooth", block: "start" });
-        // Le focus suit le saut : clavier et lecteur d'écran repartent des formules.
-        titreFormules?.focus({ preventScroll: true });
-      });
-    });
-
     filtre.hidden = false;
 
-    const initiale = new URL(window.location.href).searchParams.get("thematique") ?? "";
+    const initiale = new URL(window.location.href).searchParams.get("massif") ?? "";
     appliquer(valeurs.has(initiale) ? initiale : "");
   }
 </script>
 
 <script>
   /*
-   * Animations des thématiques (même principe que les valeurs de Qui je suis) :
-   * apparition au défilement, et le picto s'agite au survol.
+   * Les cartes de sorties apparaissent au défilement.
    */
   import { gsap } from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -565,45 +521,6 @@ const classeFiltre =
       // L'utilisateur a demandé moins d'animations : on ne fait rien.
       if (!animer) return;
 
-      const nettoyages: Array<() => void> = [];
-
-      /* ---------- Thématiques ---------- */
-
-      const listeThematiques = document.querySelector("[data-thematiques-liste]");
-      if (listeThematiques) {
-        gsap.from("[data-thematique]", {
-          opacity: 0,
-          y: 24,
-          duration: 0.5,
-          ease: "power2.out",
-          stagger: 0.1, // les cartes arrivent l'une après l'autre
-          scrollTrigger: {
-            trigger: listeThematiques,
-            start: "top 80%",
-            once: true,
-          },
-        });
-
-        // Le picto s'agite au survol (souris uniquement). Pas de version tactile :
-        // toucher une carte filtre les formules et fait défiler la page.
-        gsap.utils.toArray<HTMLElement>("[data-thematique-icone]").forEach((icone) => {
-          const carte = icone.closest<HTMLElement>("[data-thematique]");
-          if (!carte) return;
-
-          const auSurvol = (e: PointerEvent) => {
-            if (e.pointerType !== "mouse" || gsap.isTweening(icone)) return;
-            gsap.to(icone, {
-              keyframes: { rotation: [0, -8, 7, -4, 2, 0] },
-              duration: 0.6,
-              ease: "power1.inOut",
-            });
-          };
-
-          carte.addEventListener("pointerenter", auSurvol);
-          nettoyages.push(() => carte.removeEventListener("pointerenter", auSurvol));
-        });
-      }
-
       /* ---------- Formules ---------- */
 
       // Uniquement la liste affichée : l'autre est en display:none et
@@ -624,7 +541,7 @@ const classeFiltre =
           once: true,
           onEnter: () => {
             // Le tri se fait au moment de l'entrée, pas au chargement : si le
-            // filtre a changé entre-temps (clic sur une thématique), seules les
+            // filtre a changé entre-temps (clic sur un massif), seules les
             // cartes réellement affichées comptent dans le décalage.
             const visibles = cartes.filter((carte) => !carte.hidden);
             const masquees = cartes.filter((carte) => carte.hidden);
@@ -643,9 +560,6 @@ const classeFiltre =
           },
         });
       }
-
-      // matchMedia annule les animations GSAP ; on retire nous-mêmes les écouteurs.
-      return () => nettoyages.forEach((retirer) => retirer());
     },
   );
 </script>

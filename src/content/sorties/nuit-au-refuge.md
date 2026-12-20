@@ -6,8 +6,7 @@ description: "Deux jours, une nuit en refuge gardé : goûter à l'itinérance s
 univers: itinerance
 format: itinerance
 niveau: modere
-lieu:
-  massif: "[Massif à compléter]"
+# lieu: { massif: … }  # voir src/lib/massifs.ts
 duree: "2 j · 1 nuit"
 deniveleM: 600 # TODO : D+ par jour, provisoire
 groupe:

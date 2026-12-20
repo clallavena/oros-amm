@@ -89,4 +89,4 @@ Lorsqu'un individu d'une autre espèce meurt, les autres vautours comme les **va
 </figure>
 
 
-Toutes ces espèces, ainsi que leurs traces et indices, sont observables autour de nous ! Envie d'apprendre à les déchiffrer ? C'est tout l'objet de ma sortie [Immersion nature](/sorties/randonnee/immersion-nature).
+Toutes ces espèces, ainsi que leurs traces et indices, sont observables autour de nous ! Envie d'apprendre à les déchiffrer ? C'est ce que je vous propose lors d'une [sortie en montagne](/sorties/randonnee/sortie-en-montagne).

@@ -7,7 +7,7 @@ univers: hiver
 format: journee
 niveau: modere
 lieu:
-  massif: "des Bornes"
+  massif: bornes-aravis
   depart: "col des Glières"  # À VÉRIFIER
 duree: "≈ 4 à 5 h de marche"  # À VÉRIFIER
 distanceKm: 8  # À VÉRIFIER

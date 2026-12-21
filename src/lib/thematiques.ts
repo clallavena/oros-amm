@@ -10,7 +10,7 @@
 
 import photoFaune from "../images/carnet/capra_ibex_eterlou.jpg";
 // TODO : remplacer par une photo de fleurs.
-import photoFlore from "../images/sorties/mont-blanc-balcon/mont-blanc-balcon-2.jpg";
+import photoFlore from "../images/crocus.jpg";
 import photoMilieu from "../images/sorties/fiz/IMG_20260623_120106.jpg";
 import photoVie from "../images/sorties/glieres/glieres.jpg";
 

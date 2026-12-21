@@ -377,6 +377,7 @@ const etiquette = "text-sm font-semibold text-text";
 
 <script>
   import { FORMAT_LABEL } from "../lib/formats";
+  import { ameliorerSelect } from "../lib/combobox";
 
   const form = document.querySelector<HTMLFormElement>("#contact-form");
 
@@ -441,5 +442,8 @@ const etiquette = "text-sm font-semibold text-text";
       ecrireAuto(select?.selectedOptions[0]?.dataset.message || "");
     };
     select?.addEventListener("change", updateMessage);
+
+    // En dernier : le champ affiche la sortie déjà choisie via l'URL.
+    if (select) ameliorerSelect(select);
   }
 </script>

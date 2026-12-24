@@ -197,6 +197,11 @@ const recits = await getRecits({ univers, limite: 3 });
         <div role="radiogroup" aria-labelledby="thematiques-titre" class="relative mt-6 grid grid-cols-2 gap-2 md:mt-9 md:grid-cols-4">
           {THEMATIQUES.map((t, i) => {
             const { label, description, photo } = THEMATIQUE_INFO[t];
+            // Navigation en boucle : avant la première vient la dernière, et inversement.
+            const fleches = [
+              { cible: THEMATIQUES.at(i - 1), cote: "left-0", trace: "M15 5l-7 7 7 7" },
+              { cible: THEMATIQUES[(i + 1) % THEMATIQUES.length], cote: "right-0", trace: "M9 5l7 7-7 7" },
+            ];
             return (
               <div class="contents">
                 <input type="radio" name="thematique" id={`thematique-${t}`} checked={i === 0} class="peer sr-only" />
@@ -215,7 +220,7 @@ const recits = await getRecits({ univers, limite: 3 });
                     class="aspect-3/2 w-full object-cover md:aspect-auto md:h-[500px]"
                   />
                   <!-- Mobile : texte sous la photo. md et plus : texte sur la photo assombrie. -->
-                  <div class="flex flex-col gap-5 p-6 md:absolute md:inset-0 md:flex-row md:items-end md:justify-between md:gap-10 md:bg-linear-to-t md:from-black/85 md:via-black/45 md:to-transparent md:p-9">
+                  <div class="flex flex-col gap-5 p-6 md:absolute md:inset-0 md:flex-row md:items-end md:justify-between md:gap-10 md:bg-linear-to-t md:from-black/85 md:via-black/45 md:to-transparent md:px-24 md:py-9">
                     <div class="max-w-xl">
                       <h3 class="text-2xl font-bold md:text-5xl">{label}</h3>
                       <p class="mt-2 leading-relaxed">{description}</p>
@@ -230,6 +235,21 @@ const recits = await getRecits({ univers, limite: 3 });
                       </Button>
                     </div>
                   </div>
+                  <!-- Raccourci souris : au clavier, les flèches parcourent déjà les boutons radio. -->
+                  {fleches.map(({ cible, cote, trace }) => (
+                    <label
+                      for={`thematique-${cible}`}
+                      aria-hidden="true"
+                      data-fleche-thematique
+                      class:list={["group absolute inset-y-0 hidden w-20 cursor-pointer items-center justify-center md:flex", cote]}
+                    >
+                      <span class="flex size-12 items-center justify-center rounded-full bg-black/60 text-white transition group-hover:bg-white group-hover:text-primary motion-safe:group-hover:scale-110">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d={trace} />
+                        </svg>
+                      </span>
+                    </label>
+                  ))}
                 </article>
               </div>
             );
@@ -455,6 +475,19 @@ const recits = await getRecits({ univers, limite: 3 });
     Vous avez envie de découvrir la montagne autrement ? Je vous propose un itinéraire adapté, vous me proposez une date.
   </AppelContact>
 </BaseLayout>
+
+<script>
+  /*
+   * Flèches des thématiques : on coche le bouton radio sans lui donner le
+   * focus, sinon la page remonte vers les onglets quand ils sont hors écran.
+   */
+  document.querySelectorAll<HTMLLabelElement>("[data-fleche-thematique]").forEach((fleche) => {
+    fleche.addEventListener("click", (event) => {
+      event.preventDefault();
+      (fleche.control as HTMLInputElement).checked = true;
+    });
+  });
+</script>
 
 <script>
   /*

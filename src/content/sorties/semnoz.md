@@ -6,27 +6,22 @@ univers: randonnee
 format: demi-journee
 niveau: adapte
 lieu:
-  massif: "des Bauges"
+  massif: bauges
   depart: "plateau du Semnoz"  # À VÉRIFIER
 altitudeMaxM: 1699  # À VÉRIFIER
 groupe:
   min: 4
   max: 8  # À VÉRIFIER
-prix:
-  des: 35  # À VÉRIFIER
-  jusqua: 90  # À VÉRIFIER
 formules:
   - format: demi-journee
     duree: "≈ 3 h de marche"  # À VÉRIFIER
     distanceKm: 5  # À VÉRIFIER
     deniveleM: 150  # À VÉRIFIER
-    prix: { des: 35, jusqua: 50 }  # À VÉRIFIER
     texte: "Une boucle courte sur le plateau, avec de nombreuses pauses. Idéale en famille ou pour une première fois."
   - format: journee
     duree: "≈ 4 h de marche"  # À VÉRIFIER
     distanceKm: 8  # À VÉRIFIER
     deniveleM: 370  # À VÉRIFIER
-    prix: { des: 70, jusqua: 90 }  # À VÉRIFIER
     texte: "Le tour du plateau et le Crêt de Châtillon, avec un pique-nique face aux sommets."
 thematiques: [flore, milieu, vie-en-montagne]
 couverture:  # PHOTO PROVISOIRE : à remplacer par une photo du lieu

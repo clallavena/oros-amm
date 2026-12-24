@@ -281,17 +281,18 @@ Commandes :
 
 ### Une sortie
 
-Créer un fichier dans `src/content/sorties/`. Son nom devient la fin de l'URL : `balade-decouverte.md` → `/sorties/<univers>/balade-decouverte`.
+Créer un fichier dans `src/content/sorties/`. Son nom devient la fin de l'URL : `semnoz.md` → `/sorties/<univers>/semnoz`.
 
 ```yaml
 ---
-title: Balade découverte
+title: Le Semnoz
 description: Résumé court, repris sur les cartes et en meta description.
 univers: randonnee        # randonnee | hiver | itinerance
 format: demi-journee      # demi-journee | journee | itinerance | sur-mesure
 niveau: facile            # facile | modere | soutenu | adapte
 groupe: { min: 2, max: 8 }
-prix: { des: 35 }
+# prix: { des: 35 }       # absent = tarif commun, TARIFS dans src/lib/formats.ts
+lieu: { massif: bauges }  # voir src/lib/massifs.ts
 couverture:
   src: ../../images/sortie.jpg
   alt: Description de la photo (obligatoire)

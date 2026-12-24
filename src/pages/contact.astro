@@ -7,7 +7,13 @@ import SectionTitle from "../components/SectionTitle.astro";
 import LienInstagram from "../components/LienInstagram.astro";
 import { UNIVERS, UNIVERS_INFO } from "../lib/univers";
 import { getSorties } from "../lib/sorties";
-import { CONTACT_EMAIL, INSTAGRAM_HREF, PHONE_NUMBER, TEL_HREF } from "../lib/site";
+import { THEMATIQUES, THEMATIQUE_INFO } from "../lib/thematiques";
+import {
+  CONTACT_EMAIL,
+  INSTAGRAM_HREF,
+  PHONE_NUMBER,
+  TEL_HREF,
+} from "../lib/site";
 import { TITRE, TITRE_MAJ } from "../lib/statut";
 import { actions, isInputError } from "astro:actions";
 
@@ -39,7 +45,7 @@ const titrePage = isSent
  * Liste des sorties, groupées par univers, générée depuis la collection :
  * une nouvelle sortie apparaît ici sans toucher au formulaire.
  * Les valeurs (sortie.id) sont celles que la fiche envoie dans l'URL :
- * /contact?sortie=balade-decouverte
+ * /contact?sortie=sortie-en-montagne
  */
 const sorties = await getSorties();
 
@@ -70,9 +76,7 @@ const etiquette = "text-sm font-semibold text-text";
       <p class="text-sm font-semibold uppercase tracking-[0.2em] text-white/70">
         Contact
       </p>
-      <h1
-        class="mt-4 max-w-2xl text-4xl font-bold tracking-tight text-white md:text-6xl"
-      >
+      <h1 class="mt-4 max-w-2xl text-4xl font-bold tracking-tight text-white md:text-6xl">
         Parlons de votre prochaine sortie
       </h1>
       <p class="mt-5 max-w-xl text-lg leading-relaxed text-white/80">
@@ -95,8 +99,8 @@ const etiquette = "text-sm font-semibold text-text";
           novalidate
         >
           <p id="contact-obligatoire" class="text-sm text-text-muted">
-            Les champs marqués d'un <span aria-hidden="true">*</span> astérisque sont
-            obligatoires.
+            Les champs marqués d'un <span aria-hidden="true">*</span> astérisque
+            sont obligatoires.
           </p>
 
           <div class="grid gap-6 sm:grid-cols-2">
@@ -114,13 +118,11 @@ const etiquette = "text-sm font-semibold text-text";
                 aria-describedby={erreurs.nom ? "nom-error" : undefined}
                 class={champ}
               />
-              {
-                erreurs.nom && (
-                  <p id="nom-error" class="text-sm text-danger">
-                    {erreurs.nom[0]}
-                  </p>
-                )
-              }
+              {erreurs.nom && (
+                <p id="nom-error" class="text-sm text-danger">
+                  {erreurs.nom[0]}
+                </p>
+              )}
             </div>
 
             <div>
@@ -137,19 +139,19 @@ const etiquette = "text-sm font-semibold text-text";
                 aria-describedby={erreurs.email ? "email-error" : undefined}
                 class={champ}
               />
-              {
-                erreurs.email && (
-                  <p id="email-error" class="text-sm text-danger">
-                    {erreurs.email[0]}
-                  </p>
-                )
-              }
+              {erreurs.email && (
+                <p id="email-error" class="text-sm text-danger">
+                  {erreurs.email[0]}
+                </p>
+              )}
             </div>
           </div>
 
           <div class="grid gap-6 sm:grid-cols-2">
             <div>
-              <label for="telephone" class={etiquette}>Téléphone</label>
+              <label for="telephone" class={etiquette}>
+                Téléphone
+              </label>
               <input
                 type="tel"
                 id="telephone"
@@ -160,9 +162,9 @@ const etiquette = "text-sm font-semibold text-text";
             </div>
 
             <div>
-              <label for="personnes" class={etiquette}
-                >Nombre de personnes</label
-              >
+              <label for="personnes" class={etiquette}>
+                Nombre de personnes
+              </label>
               <input
                 type="number"
                 id="personnes"
@@ -176,24 +178,40 @@ const etiquette = "text-sm font-semibold text-text";
 
           <div class="grid gap-6 sm:grid-cols-2">
             <div>
-              <label for="sortie" class={etiquette}
-                >Votre demande concerne</label
-              >
+              <label for="sortie" class={etiquette}>
+                Votre demande concerne
+              </label>
               <select id="sortie" name="sortie" class={champ}>
                 <option value="autre">Je ne sais pas encore</option>
-                {
-                  groupesDeSorties.map((groupe) => (
-                    <optgroup label={groupe.label}>
-                      {groupe.sorties.map((s) => (
-                        <option value={s.id}>{s.data.title}</option>
-                      ))}
-                    </optgroup>
-                  ))
-                }
+                {groupesDeSorties.map((groupe) => (
+                  <optgroup label={groupe.label}>
+                    {groupe.sorties.map((s) => (
+                      <option
+                        value={s.id}
+                        data-message={`Bonjour, la sortie « ${s.data.title} » me tente.\n`}
+                      >
+                        {s.data.title}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+                <optgroup label="Sorties thématiques">
+                  {THEMATIQUES.map((t) => (
+                    <option
+                      value={`thematique-${t}`}
+                      data-message={`Bonjour, une sortie autour du thème « ${THEMATIQUE_INFO[t].label} » me tente.\n`}
+                    >
+                      {THEMATIQUE_INFO[t].label}
+                    </option>
+                  ))}
+                </optgroup>
                 {bientots.length > 0 && (
                   <optgroup label="Bientôt">
                     {bientots.map((b) => (
-                      <option value={b.id} data-message={`Bonjour, j'aimerais être prévenu(e) quand « ${b.titre.toLowerCase()} » sera proposé.\n\n`}>
+                      <option
+                        value={b.id}
+                        data-message={`Bonjour, j'aimerais être prévenu(e) quand « ${b.titre.toLowerCase()} » sera proposé.\n`}
+                      >
                         Être prévenu : {b.titre.toLowerCase()}
                       </option>
                     ))}
@@ -201,15 +219,17 @@ const etiquette = "text-sm font-semibold text-text";
                 )}
                 <optgroup label="Groupes">
                   <option value="groupe-scolaires">Sortie scolaire</option>
-                  <option value="groupe-entreprises"
-                    >Entreprise ou séminaire</option
-                  >
+                  <option value="groupe-entreprises">
+                    Entreprise ou séminaire
+                  </option>
                 </optgroup>
               </select>
             </div>
 
             <div>
-              <label for="dates" class={etiquette}>Dates souhaitées</label>
+              <label for="dates" class={etiquette}>
+                Dates souhaitées
+              </label>
               <input
                 type="text"
                 id="dates"
@@ -232,14 +252,13 @@ const etiquette = "text-sm font-semibold text-text";
               aria-invalid={erreurs.message ? "true" : undefined}
               aria-describedby={erreurs.message ? "message-error" : undefined}
               class={`${champ} resize-y`}
-              maxlength="5000"></textarea>
-            {
-              erreurs.message && (
-                <p id="message-error" class="text-sm text-danger">
-                  {erreurs.message[0]}
-                </p>
-              )
-            }
+              maxlength="5000"
+            ></textarea>
+            {erreurs.message && (
+              <p id="message-error" class="text-sm text-danger">
+                {erreurs.message[0]}
+              </p>
+            )}
           </div>
 
           <input
@@ -252,13 +271,18 @@ const etiquette = "text-sm font-semibold text-text";
 
           <!-- Mention d'information RGPD, premier niveau (modèle CNIL). -->
           <p class="text-xs leading-relaxed text-text-muted">
-            Vos informations sont utilisées par Clément Allavena uniquement pour répondre à votre demande. Elles sont transmises par e-mail via le service Brevo,
-            hébergé dans l’Union européenne, et conservées au plus trois ans après notre dernier échange. Pour en savoir plus ou exercer vos droits
-            (accès, rectification, suppression) :
-            &nbsp<a
+            Vos informations sont utilisées par Clément Allavena uniquement pour
+            répondre à votre demande. Elles sont transmises par e-mail via le
+            service Brevo, hébergé dans l’Union européenne, et conservées au
+            plus trois ans après notre dernier échange. Pour en savoir plus ou
+            exercer vos droits (accès, rectification, suppression) : &nbsp
+            <a
               href={`mailto:${CONTACT_EMAIL}`}
-              class="font-semibold text-primary underline">{CONTACT_EMAIL}</a
-            >.
+              class="font-semibold text-primary underline"
+            >
+              {CONTACT_EMAIL}
+            </a>
+            .
           </p>
 
           <div class="flex flex-wrap items-center gap-4">
@@ -281,15 +305,22 @@ const etiquette = "text-sm font-semibold text-text";
               aria-atomic="true"
             >
               {isSent && (
-                <span class="text-success">Message envoyé ! Je vous réponds sous 48h.</span>
+                <span class="text-success">
+                  Message envoyé ! Je vous réponds sous 48h.
+                </span>
               )}
               {aDesErreursDeSaisie && (
-                <span class="text-danger">Le message n'est pas parti : corrigez les champs signalés.</span>
+                <span class="text-danger">
+                  Le message n'est pas parti : corrigez les champs signalés.
+                </span>
               )}
               {erreurServeur && (
                 <span class="text-danger">
                   L'envoi a échoué. Réessayez, ou écrivez-moi à
-                  <a href={`mailto:${CONTACT_EMAIL}`} class="underline">{CONTACT_EMAIL}</a>.
+                  <a href={`mailto:${CONTACT_EMAIL}`} class="underline">
+                    {CONTACT_EMAIL}
+                  </a>
+                  .
                 </span>
               )}
             </p>
@@ -313,16 +344,16 @@ const etiquette = "text-sm font-semibold text-text";
                 </a>
               </li>
               <li>
-                <a
-                  href={TEL_HREF}
-                  class="font-medium text-primary"
-                >
+                <a href={TEL_HREF} class="font-medium text-primary">
                   {PHONE_NUMBER}
                 </a>
               </li>
               {INSTAGRAM_HREF && (
                 <li>
-                  <LienInstagram emplacement="contact" class="font-medium text-primary">
+                  <LienInstagram
+                    emplacement="contact"
+                    class="font-medium text-primary"
+                  >
                     Ou par message sur Instagram
                   </LienInstagram>
                 </li>
@@ -345,11 +376,14 @@ const etiquette = "text-sm font-semibold text-text";
 </BaseLayout>
 
 <script>
+  import { FORMAT_LABEL } from "../lib/formats";
+  import { ameliorerSelect } from "../lib/combobox";
+
   const form = document.querySelector<HTMLFormElement>("#contact-form");
 
   if (form) {
     /* ---------- Pré-remplissage depuis l'URL ---------- */
-    // Ex. : /contact?sortie=balade-decouverte&groupe=1 (boutons des fiches et de /groupes)
+    // Ex. : /contact?sortie=sortie-en-montagne&groupe=1 (boutons des fiches et de /groupes)
     const params = new URLSearchParams(window.location.search);
 
     const select = form.querySelector<HTMLSelectElement>("#sortie");
@@ -365,15 +399,51 @@ const etiquette = "text-sm font-semibold text-text";
     }
 
     const message = form.querySelector<HTMLTextAreaElement>("#message");
+    let lastAuto = "";
+
+    const ecrireAuto = (texte: string) => {
+      if (message) message.value = texte;
+      lastAuto = texte;
+    };
     if (message && params.get("groupe") === "1" && message.value === "") {
-      message.value =
-        "Bonjour, je souhaiterais proposer une date pour un groupe.\n\n";
+      ecrireAuto(
+        "Bonjour, je souhaiterais proposer une date pour un groupe.\n",
+      );
     }
 
-    // Option « Être prévenu » (encarts Bientôt) : message de départ, modifiable.
+    // Fiche d'une randonnée : ?sortie=…&format=journee&formule=privatif
+    const formule = params.get("formule");
+    if (
+      message &&
+      select &&
+      select.value === sortie &&
+      formule &&
+      message.value === ""
+    ) {
+      const format = Object.entries(FORMAT_LABEL).find(
+        ([f]) => f === params.get("format"),
+      )?.[1];
+      ecrireAuto(
+        `Bonjour, la sortie « ${select.selectedOptions[0].text} »${format ? ` en ${format.toLowerCase()}` : ""} me tente. ` +
+          (formule === "privatif"
+            ? "Je souhaite la privatiser pour mon groupe.\n"
+            : "Je souhaite rejoindre un groupe.\n"),
+      );
+    }
+
+    // Options « Être prévenu » (encarts Bientôt) et sorties thématiques : message de départ, modifiable.
     const texteOption = select?.selectedOptions[0]?.dataset.message;
     if (message && texteOption && message.value === "") {
-      message.value = texteOption;
+      ecrireAuto(texteOption);
     }
+
+    const updateMessage = () => {
+      if (!message || message.value !== lastAuto) return;
+      ecrireAuto(select?.selectedOptions[0]?.dataset.message || "");
+    };
+    select?.addEventListener("change", updateMessage);
+
+    // En dernier : le champ affiche la sortie déjà choisie via l'URL.
+    if (select) ameliorerSelect(select);
   }
 </script>

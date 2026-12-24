@@ -9,7 +9,7 @@ univers: itinerance
 format: itinerance
 niveau: modere
 lieu:
-  massif: "du Mont-Blanc"
+  massif: mont-blanc
   depart: "Chamonix"  # À VÉRIFIER
 duree: "2 j · 1 nuit"  # À VÉRIFIER
 marcheParJour: "≈ 3 à 5 h"  # À VÉRIFIER

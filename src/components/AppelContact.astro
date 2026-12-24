@@ -9,21 +9,29 @@
  */
 import Container from "./Container.astro";
 import Button from "./Button.astro";
+import MotsRoulette from "./MotsRoulette.astro";
 import { PHONE_NUMBER, TEL_HREF } from "../lib/site";
 
 interface Props {
   titre: string;
   secondaire?: "telephone" | "sorties";
+  /** Mots qui défilent dans le titre ; le premier est celui déjà écrit dans `titre`. */
+  mots?: string[];
 }
 
-const { titre, secondaire = "telephone" } = Astro.props;
+const { titre, secondaire = "telephone", mots } = Astro.props;
+
+if (mots && !titre.includes(mots[0])) {
+  throw new Error(`AppelContact : « ${mots[0]} » est absent du titre « ${titre} ».`);
+}
+const [avant, apres] = mots ? titre.split(mots[0]) : [titre];
 ---
 
 <section class="bg-primary py-14 md:py-24">
   <Container>
     <div class="mx-auto max-w-2xl text-center">
       <h2 class="text-[1.75rem] font-bold tracking-tight text-white md:text-5xl">
-        {titre}
+        {avant}{mots && <span class="whitespace-nowrap"><MotsRoulette mots={mots} />{apres}</span>}
       </h2>
       <p class="mx-auto mt-3 max-w-xl text-base leading-relaxed text-white/85 md:mt-4 md:text-lg">
         <slot />

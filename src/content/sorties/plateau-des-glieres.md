@@ -7,7 +7,7 @@ univers: randonnee
 format: journee
 niveau: modere
 lieu:
-  massif: "des Bornes"
+  massif: bornes-aravis
   depart: "col des Glières"  # À VÉRIFIER
 duree: "≈ 5 à 6 h de marche"  # À VÉRIFIER
 distanceKm: 15  # À VÉRIFIER
@@ -15,9 +15,6 @@ deniveleM: 740  # À VÉRIFIER
 groupe:
   min: 4
   max: 8  # À VÉRIFIER
-prix:
-  des: 70  # À VÉRIFIER
-  jusqua: 90  # À VÉRIFIER
 thematiques: [flore, milieu, vie-en-montagne]
 couverture:
   src: ../../images/sorties/glieres/glieres-auges.jpg

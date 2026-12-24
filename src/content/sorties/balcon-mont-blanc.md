@@ -8,24 +8,19 @@ univers: randonnee
 format: demi-journee
 niveau: modere
 lieu:
-  massif: "du Mont-Blanc"
+  massif: mont-blanc
   depart: "Chamonix"  # À VÉRIFIER
 groupe:
   min: 4
   max: 8  # À VÉRIFIER
-prix:
-  des: 35  # À VÉRIFIER
-  jusqua: 90  # À VÉRIFIER
 formules:
   - format: demi-journee
     duree: "≈ 2 h 30 à 3 h de marche"  # À VÉRIFIER
     distanceKm: 6  # À VÉRIFIER
     deniveleM: 200  # À VÉRIFIER
-    prix: { des: 35, jusqua: 50 }  # À VÉRIFIER
     texte: "La traversée du Plan de l'Aiguille au Montenvers, en profitant des remontées à la montée et au retour."
   - format: journee
     duree: "≈ 5 h de marche"  # À VÉRIFIER
-    prix: { des: 70, jusqua: 90 }  # À VÉRIFIER
     texte: "La traversée à un rythme tranquille, avec un long pique-nique et une partie du trajet à pied plutôt qu'en remontée."
 thematiques: [flore, milieu]
 couverture:  # Photos d'automne (octobre) : à compléter avec des vues d'été

@@ -58,6 +58,8 @@ export interface UniversInfo {
   surtitre: string;
   /** Phrase d'accroche (textes du design, planche « Hub Sorties »). */
   accroche: string;
+  /** Phrase d'accroche courte */
+  shortAccroche: string;
   /** Texte du bouton qui mène à la page de l'univers. */
   cta: string;
   /** Pictogramme : attribut `d` d'un <path> SVG 24×24 en trait (design). */
@@ -76,6 +78,8 @@ export interface UniversInfo {
     formules: string;
     /** Titre de l'appel à l'action en bas de page. */
     appel: string;
+    /** Mots qui défilent dans `appel` ; le premier est celui déjà écrit dedans. */
+    appelMots?: string[];
     /** Titre de la section des récits du Carnet liés à l'univers. */
     recits: string;
     /**
@@ -112,6 +116,7 @@ export const UNIVERS_INFO: Record<Univers, UniversInfo> = {
     surtitre: "Sentiers & natures",
     accroche:
       "Marcher pour comprendre : faune, flore, paysages et vie du milieu montagnard.",
+    shortAccroche: "Marcher pour comprendre.",
     cta: "Voir les sorties rando",
     page: {
       titre: "Marcher pour comprendre la montagne.",
@@ -119,7 +124,8 @@ export const UNIVERS_INFO: Record<Univers, UniversInfo> = {
         "Une trace dans la boue, une fleur qu'on ne remarquait pas, un alpage qui raconte une histoire : ici, la marche sert à observer.",
       enBref: ["Tous niveaux"],
       formules: "Une balade ou une vraie journée d'immersion",
-      appel: "Et si on partait observer ?",
+      appel: "Et si on partait randonner ?",
+      appelMots: ["randonner", "observer", "explorer"],
       recits: "Récits de randonnée",
     },
     icone: "M12 22v-3M17 14 l3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17Z", // sapin
@@ -131,12 +137,13 @@ export const UNIVERS_INFO: Record<Univers, UniversInfo> = {
     surtitre: "Neige & raquettes",
     accroche:
       "Forêts enneigées, traces d'animaux et silence feutré : la montagne se découvre autrement l'hiver.",
+    shortAccroche: "La montagne, en silence.",
     cta: "Voir les sorties hiver",
     page: {
       titre: "La montagne en silence.",
       intro:
-        "Des sorties en raquettes pour marcher dans la poudreuse, lire les traces d'animaux et profiter de l'hiver sans avoir besoin de skier.",
-      enBref: ["Demi-journée ou journée", "En binôme avec un accompagnateur diplômé", "Matériel fourni"],
+        "Des sorties en raquettes pour sortir des sentiers battus, lire les traces d'animaux et profiter de l'hiver sans avoir besoin de skier.",
+      enBref: ["En binôme avec un accompagnateur diplômé", "Matériel fourni"],
       formules: "Une demi-journée ou une journée dans la neige",
       appel: "Envie de marcher dans la neige ?",
       recits: "Récits d'hiver",
@@ -150,6 +157,7 @@ export const UNIVERS_INFO: Record<Univers, UniversInfo> = {
     surtitre: "Nuits en refuge",
     accroche:
       "Plusieurs jours de marche, de refuge en refuge, et le lever du jour là-haut.",
+    shortAccroche: "Aller plus loin, dormir là-haut.",
     cta: "Voir les itinérances",
     page: {
       titre: "Passer la nuit là-haut.",

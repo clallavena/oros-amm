@@ -32,7 +32,10 @@ const univers = UNIVERS.map((u) => ({
   resume: resumer(sorties.filter((s) => s.data.univers === u)),
 }));
 
-const formats = FORMATS.map((f) => ({
+/* « Sur mesure » n'a de colonne que si une sortie de ce format est publiée. */
+const formats = FORMATS.filter(
+  (f) => f !== "sur-mesure" || sorties.some((s) => s.data.format === f),
+).map((f) => ({
   format: f,
   info: FORMAT_INFO[f],
   resume: resumer(sorties.filter((s) => formatsProposes(s).includes(f)), f),

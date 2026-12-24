@@ -1,14 +1,12 @@
 ---
 /*
  * Page d'un univers : /sorties/randonnee, /sorties/hiver, /sorties/itinerance.
- * Design : planches « 2 · Univers Randonnée & découverte » et
- * « 3 · Univers Itinérance & refuges » (desktop et mobile).
  *
  * Un seul gabarit pour les trois univers. Ce qui change d'un univers à
  * l'autre vient de deux sources :
  * - les textes éditoriaux : UNIVERS_INFO[univers].page (lib/univers.ts) ;
  * - tout le reste est calculé depuis le contenu publié (formats, prix,
- *   thématiques, sur-mesure) : ajouter un .md met la page à jour.
+ *   massifs, sortie phare) : ajouter un .md met la page à jour.
  *
  * Les pages sont générées depuis la liste UNIVERS, pas depuis le contenu :
  * un univers sans sortie a quand même sa page (avec un message « bientôt »).
@@ -19,13 +17,14 @@ import SectionTitle from "../../../components/SectionTitle.astro";
 import { SURTITRE } from "../../../lib/classes";
 import Button from "../../../components/Button.astro";
 import SortieCard from "../../../components/SortieCard.astro";
+import SortiesParMassif from "../../../components/SortiesParMassif.astro";
 import SortieCardCompacte from "../../../components/SortieCardCompacte.astro";
 import { Image } from "astro:assets";
 
 import { UNIVERS, UNIVERS_INFO, type Univers } from "../../../lib/univers";
-import { THEMATIQUE_INFO } from "../../../lib/thematiques";
-import { getSorties, resumer, thematiquesAbordees } from "../../../lib/sorties";
-import { FORMAT_INFO, FORMAT_LABEL, formatPrix, type Format } from "../../../lib/formats";
+import { THEMATIQUES, THEMATIQUE_INFO } from "../../../lib/thematiques";
+import { getSorties, resumer, sortieHref } from "../../../lib/sorties";
+import { FORMAT_INFO, FORMAT_LABEL, TARIFS, TARIFS_PRIVATIF, formatPrix, type Format } from "../../../lib/formats";
 import { getRecits } from "../../../lib/carnet";
 import ListeRecits from "../../../components/ListeRecits.astro";
 import AppelContact from "../../../components/AppelContact.astro";
@@ -52,15 +51,14 @@ const toutes = await getSorties();
 const sorties = toutes.filter((s) => s.data.univers === univers);
 
 /*
- * Toutes les sorties de l'univers sont proposées, sur-mesure compris.
- * Le sur-mesure aborde toutes les thématiques (thematiquesAbordees) : il reste
- * visible quel que soit le filtre, pour qui veut construire sa sortie autour
- * d'un thème.
- *
- * Les sorties « fixes » (hors sur-mesure) servent aux pastilles de formats
- * du hero : « Demi-journée ou journée », sans « sur mesure ».
+ * Avec une sortie phare (générique), la page présente deux façons de partir
+ * (rejoindre un groupe, privatiser), puis les autres sorties par massif.
+ * Sans phare, toutes sont des formules.
  */
-const formules = sorties;
+const phare = sorties.find((s) => s.data.phare);
+const formules = sorties.filter((s) => s !== phare);
+
+/* Les sorties « fixes » (hors sur-mesure) servent aux pastilles de formats du hero. */
 const sortiesFixes = sorties.filter((s) => s.data.format !== "sur-mesure");
 
 const resume = resumer(sorties);
@@ -86,34 +84,8 @@ const enBref = [
   resume.prixDes !== undefined && `Dès ${formatPrix(resume.prixDes)}`,
 ].filter(estRenseigne);
 
-/*
- * Thématiques abordées dans l'univers, sur-mesure compris : s'il existe, il
- * les apporte toutes, et chacune a donc au moins une formule. La section et
- * le filtre n'apparaissent qu'à partir de deux thématiques, et seulement
- * en randonnée : ailleurs, on choisit un parcours, pas un thème.
- */
-const thematiques = resume.thematiques.map((t) => ({
-  id: t,
-  ...THEMATIQUE_INFO[t],
-  nombre: formules.filter((s) => thematiquesAbordees(s).includes(t)).length,
-}));
-const avecThematiques = univers === "randonnee" && thematiques.length >= 2;
-
-const NOMBRES = ["Zéro", "Une", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept"];
-const titreThematiques = `${NOMBRES[thematiques.length] ?? thematiques.length} façons de lire la montagne`;
-
-/* Les deux autres univers, avec ce qu'on peut en dire aujourd'hui. */
-const autres = UNIVERS.filter((u) => u !== univers).map((u) => {
-  const r = resumer(toutes.filter((s) => s.data.univers === u));
-  return {
-    univers: u,
-    info: UNIVERS_INFO[u],
-    detail:
-      r.nombre > 0
-        ? r.formats.map((f, i) => (i === 0 ? FORMAT_LABEL[f] : FORMAT_LABEL[f].toLowerCase())).join(", ")
-        : "Sorties en préparation",
-  };
-});
+/* Les deux autres univers. */
+const autres = UNIVERS.filter((u) => u !== univers).map((u) => ({ univers: u, info: UNIVERS_INFO[u] }));
 
 /* « Inclus / À prévoir » : textes éditoriaux de l'univers (lib/univers.ts). */
 const inclus = info.page.inclus ?? [];
@@ -123,9 +95,6 @@ const bientot = info.page.bientot;
 /* Récits du Carnet rattachés à cet univers (champ `univers` du récit), 3 au plus. */
 const recits = await getRecits({ univers, limite: 3 });
 
-
-const classeFiltre =
-  "min-h-11 cursor-pointer rounded-full border border-border-strong bg-surface px-4 text-sm font-semibold text-text transition hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white";
 ---
 
 <BaseLayout
@@ -199,89 +168,148 @@ const classeFiltre =
 
       <div class="mt-6 flex flex-col gap-3 motion-safe:animate-apparition motion-safe:[animation-delay:220ms] sm:flex-row sm:flex-wrap md:mt-8">
         <Button href="#formules" variant="secondary" size="lg">Voir les formules</Button>
-        <!--
-          Second bouton : avec des thématiques, il y mène (masqué sur mobile,
-          où elles suivent juste le hero). Sans thématiques (itinérance, hiver),
-          il propose directement de demander des dates.
-        -->
-        {avecThematiques ? (
-          <a
-            href="#thematiques"
-            class="hidden min-h-12 items-center justify-center rounded-full border border-white/60 px-7 font-semibold text-white transition hover:bg-white hover:text-primary sm:inline-flex"
-          >
-            Choisir un thème
-          </a>
-        ) : (
-          <a
-            href="/contact"
-            class="inline-flex min-h-12 items-center justify-center rounded-full border border-white/60 px-7 font-semibold text-white transition hover:bg-white hover:text-primary"
-          >
-            Demander des dates
-          </a>
-        )}
+        <a
+          href="/contact"
+          class="inline-flex min-h-12 items-center justify-center rounded-full border border-white/60 px-7 font-semibold text-white transition hover:bg-white hover:text-primary"
+        >
+          Demander des dates
+        </a>
       </div>
     </Container>
   </section>
 
-  <!-- ========== THÉMATIQUES ========== -->
-  {avecThematiques && (
-    <section id="thematiques" aria-labelledby="thematiques-titre" class="py-14 md:py-28">
+  <!-- ========== THÉMATIQUES (rejoindre un groupe), puis PRIVATISER ========== -->
+  {phare && (
+    <section id="formules" aria-labelledby="thematiques-titre" class="py-14 md:py-28">
       <Container>
-        <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <SectionTitle id="thematiques-titre" eyebrow="Découvrir" title={titreThematiques} />
-          <p class="max-w-md leading-relaxed text-text-muted">
-            Chaque sortie a un fil conducteur. Choisissez celui qui vous attire.
-          </p>
-        </div>
+        <SectionTitle
+          id="thematiques-titre"
+          title="Quelques thématiques possibles"
+          description="La thématique me donne une idée  de ce que vous souhaitez.
+           J'adapte la sortie et le contenu en fonction de la thématique choisis."
+        />
 
         <!--
-          Mobile : une liste blanche, une ligne par thématique (picto à gauche).
-          md et plus : des cartes. Chaque thématique mène aux formules filtrées.
-          Sans JavaScript, le lien descend simplement aux formules.
+          Onglets sans JavaScript : le panneau suit son bouton radio (peer).
+          « contents » place les boutons et les panneaux dans la même grille ;
+          « order » met les quatre boutons avant le panneau affiché.
         -->
-        <ul data-thematiques-liste class="mt-6 overflow-hidden rounded-3xl border border-border bg-surface md:mt-12 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent lg:grid-cols-4">
-          {thematiques.map((t) => (
-            <li data-thematique class="group relative grid grid-cols-[2.75rem_1fr_auto] items-center gap-x-3.5 border-border p-4 not-first:border-t md:flex md:flex-col md:items-start md:gap-3 md:rounded-3xl md:border md:bg-surface md:p-7 md:transition-shadow md:hover:shadow-lg has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-focus has-[a:focus-visible]:ring-inset">
-              <span
-                data-thematique-icone
-                aria-hidden="true"
-                class="row-span-2 flex size-11 items-center justify-center rounded-2xl bg-primary-light/25 text-primary md:size-14"
-              >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="md:size-7">
-                  <path d={t.icone} />
-                </svg>
-              </span>
-
-              <h3 class="font-[family-name:var(--font-epilogue)] text-[17px] font-bold leading-snug text-text md:text-[1.375rem]">
-                <a
-                  href={`?thematique=${t.id}#formules`}
-                  data-choisir-thematique={t.id}
-                  class="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+        <div role="radiogroup" aria-labelledby="thematiques-titre" class="relative mt-6 grid grid-cols-2 gap-2 md:mt-9 md:grid-cols-4">
+          {THEMATIQUES.map((t, i) => {
+            const { label, description, photo } = THEMATIQUE_INFO[t];
+            // Navigation en boucle : avant la première vient la dernière, et inversement.
+            const fleches = [
+              { cible: THEMATIQUES.at(i - 1), cote: "left-0", trace: "M15 5l-7 7 7 7" },
+              { cible: THEMATIQUES[(i + 1) % THEMATIQUES.length], cote: "right-0", trace: "M9 5l7 7-7 7" },
+            ];
+            return (
+              <div class="contents">
+                <input type="radio" name="thematique" id={`thematique-${t}`} checked={i === 0} class="peer sr-only" />
+                <label
+                  for={`thematique-${t}`}
+                  class="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-border-strong bg-surface px-2 text-center text-[15px] font-semibold text-text transition hover:border-primary peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus"
                 >
-                  {t.label}
-                </a>
-              </h3>
+                  {label}
+                </label>
+                <article class="relative order-1 col-span-full mt-1 hidden overflow-hidden rounded-3xl bg-surface peer-checked:block md:text-white">
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    widths={[640, 1280]}
+                    sizes="(min-width: 1280px) 1200px, 100vw"
+                    class="aspect-3/2 w-full object-cover md:aspect-auto md:h-[500px]"
+                  />
+                  <!-- Mobile : texte sous la photo. md et plus : texte sur la photo assombrie. -->
+                  <div class="flex flex-col gap-5 p-6 md:absolute md:inset-0 md:flex-row md:items-end md:justify-between md:gap-10 md:bg-linear-to-t md:from-black/85 md:via-black/45 md:to-transparent md:px-24 md:py-9">
+                    <div class="max-w-xl">
+                      <h3 class="text-2xl font-bold md:text-5xl">{label}</h3>
+                      <p class="mt-2 leading-relaxed">{description}</p>
+                      <p class="mt-4">
+                        <b class="font-semibold">Dès {formatPrix(TARIFS["demi-journee"].des)} par personne</b><br />
+                        Seul ou à plusieurs. Sortie confirmée à partir de {phare.data.groupe.min} inscrits.
+                      </p>
+                    </div>
+                    <div class="shrink-0 text-center">
+                      <Button href={`/contact?sortie=thematique-${t}`} variant="secondary" class="w-full">
+                        M'inscrire à une sortie
+                      </Button>
+                    </div>
+                  </div>
+                  <!-- Raccourci souris : au clavier, les flèches parcourent déjà les boutons radio. -->
+                  {fleches.map(({ cible, cote, trace }) => (
+                    <label
+                      for={`thematique-${cible}`}
+                      aria-hidden="true"
+                      data-fleche-thematique
+                      class:list={["group absolute inset-y-0 hidden w-20 cursor-pointer items-center justify-center md:flex", cote]}
+                    >
+                      <span class="flex size-12 items-center justify-center rounded-full bg-black/60 text-white transition group-hover:bg-white group-hover:text-primary motion-safe:group-hover:scale-110">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d={trace} />
+                        </svg>
+                      </span>
+                    </label>
+                  ))}
+                </article>
+              </div>
+            );
+          })}
+        </div>
 
-              <p class="col-start-2 text-sm leading-snug text-text-muted md:text-base md:leading-relaxed">
-                {t.description}
-              </p>
-
-              <span aria-hidden="true" class="col-start-3 row-span-2 row-start-1 text-xl text-primary md:hidden">›</span>
-              <span class="mt-auto hidden pt-2 text-sm font-semibold text-primary md:block">
-                {t.nombre} formule{t.nombre > 1 ? "s" : ""} →
-              </span>
-            </li>
-          ))}
-        </ul>
+        <div class="mt-10 overflow-hidden rounded-3xl bg-primary text-white md:mt-16 md:grid md:grid-cols-2">
+          <Image
+            src={phare.data.couverture.src}
+            alt={phare.data.couverture.alt}
+            widths={[640, 960]}
+            sizes="(min-width: 768px) 50vw, 100vw"
+            class="aspect-video h-full w-full object-cover object-bottom md:aspect-auto"
+          />
+          <div class="p-6 md:p-9">
+            <h2 class="text-2xl font-bold md:text-3xl">Une sortie rien que pour vous</h2>
+            <p class="mt-2 leading-relaxed text-white/90">
+              Entre amis, en famille, entre collègues : vous venez avec votre groupe, je m'occupe du reste.
+            </p>
+            <dl class="mt-5 grid grid-cols-2 divide-x divide-white/30 border-y border-white/30 py-4">
+              {phare.data.formules.map((f) => (
+                <div class="not-first:pl-4">
+                  <dt>{FORMAT_LABEL[f.format]}</dt>
+                  <dd class="whitespace-nowrap">
+                    dès <b class="text-3xl font-bold">{formatPrix(TARIFS_PRIVATIF[f.format])}</b>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p class="mt-3 text-white/90">
+              Prix pour le groupe{phare.data.groupe.max && `, jusqu'à ${phare.data.groupe.max} personnes`}.
+            </p>
+            <Button href={`/contact?sortie=${phare.id}&formule=privatif`} variant="secondary" class="mt-5 w-full">
+              Privatiser une sortie
+            </Button>
+            <a
+              href={sortieHref(phare)}
+              class="mt-2 flex min-h-11 items-center justify-center font-semibold underline underline-offset-4 hover:text-secondary"
+            >
+              Comment ça se passe
+            </a>
+          </div>
+        </div>
       </Container>
     </section>
   )}
 
-  <!-- ========== FORMULES ========== -->
-  <section id="formules" aria-labelledby="formules-titre" class="bg-surface py-14 md:py-28">
+  <!-- ========== FORMULES, ou sorties par massif s'il y a une sortie phare ========== -->
+  {(!phare || formules.length > 0) && (
+  <section id={phare ? "idees" : "formules"} aria-labelledby="formules-titre" class="bg-surface py-14 md:py-28">
     <Container>
-      <!-- tabindex="-1" : le script y place le focus après un choix de thématique. -->
-      <SectionTitle id="formules-titre" eyebrow="Les formules" title={info.page.formules} focusable />
+      {phare ? (
+        <SectionTitle
+          id="formules-titre"
+          title="Où pourrait-on aller ?"
+          description="Chaque lieu a sa fiche : ambiance, programme, niveau. Je confirme l'itinéraire selon la saison, la météo et le groupe."
+        />
+      ) : (
+        <SectionTitle id="formules-titre" eyebrow="Les formules" title={info.page.formules} />
+      )}
 
       {sorties.length === 0 ? (
         <div class="mx-auto mt-10 max-w-xl rounded-3xl border border-border bg-background p-8 text-center md:p-10">
@@ -296,33 +324,14 @@ const classeFiltre =
         </div>
       ) : (
         <>
-          <!--
-            Amélioration progressive : la barre est masquée (hidden) tant que
-            le script ne l'a pas activée. Sans JavaScript, toutes les formules
-            restent visibles et aucun bouton inutile n'est affiché.
-          -->
-          {avecThematiques && formules.length > 0 && (
-            <div data-filtre hidden class="mt-6 md:mt-9">
-              <div role="group" aria-label="Filtrer par thème" class="flex flex-wrap gap-2 md:gap-2.5">
-                <button type="button" data-filtre-valeur="" aria-pressed="true" class={classeFiltre}>
-                  Toutes
-                </button>
-                {thematiques.map((t) => (
-                  <button type="button" data-filtre-valeur={t.id} aria-pressed="false" class={classeFiltre}>
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-              <p data-filtre-compte aria-live="polite" class="mt-3 text-sm text-text-muted"></p>
-            </div>
-          )}
-
-          {formules.length > 0 && (
+          {phare ? (
+            <SortiesParMassif sorties={formules} />
+          ) : (
             <>
               <!-- Mobile : cartes compactes empilées. -->
               <ul data-formules-liste="mobile" class="mt-5 flex flex-col gap-2 md:hidden">
                 {formules.map((s) => (
-                  <li data-formule={s.id} data-thematiques={thematiquesAbordees(s).join(" ")}>
+                  <li data-formule>
                     <SortieCardCompacte sortie={s} />
                   </li>
                 ))}
@@ -331,7 +340,7 @@ const classeFiltre =
               <!-- md et plus : cartes complètes. -->
               <ul data-formules-liste="desktop" class="mt-8 hidden gap-6 md:grid md:grid-cols-2 lg:grid-cols-3">
                 {formules.map((s) => (
-                  <li class="grid" data-formule={s.id} data-thematiques={thematiquesAbordees(s).join(" ")}>
+                  <li class="grid" data-formule>
                     <SortieCard sortie={s} />
                   </li>
                 ))}
@@ -341,7 +350,7 @@ const classeFiltre =
 
           <!--
             Encart de fin de liste : la porte de sortie pour une envie qui ne
-            figure pas dans les formules. Visible quel que soit le filtre.
+            figure pas dans la liste. Visible quel que soit le filtre.
             Bordure en pointillés et fond clair : il se distingue des cartes de
             sortie et ne leur fait pas concurrence.
           -->
@@ -365,6 +374,7 @@ const classeFiltre =
       )}
     </Container>
   </section>
+  )}
 
   <!-- ========== BIENTÔT (ce que le statut ne permet pas encore) ========== -->
   {bientot && (
@@ -451,7 +461,7 @@ const classeFiltre =
             >
               <span class="flex flex-col gap-0.5">
                 <span class="font-[family-name:var(--font-epilogue)] text-[17px] font-bold md:text-xl">{a.info.label}</span>
-                <span class="text-[13px] text-text-muted md:text-sm">{a.detail}</span>
+                <span class="text-[13px] text-text-muted md:text-sm">{a.info.shortAccroche}</span>
               </span>
               <span aria-hidden="true" class="text-xl text-primary transition-transform motion-safe:group-hover:translate-x-1">→</span>
             </a>
@@ -461,88 +471,27 @@ const classeFiltre =
     </Container>
   </section>
 
-  <AppelContact titre={info.page.appel}>
-    Dites-moi ce qui vous attire et avec qui vous venez : je vous propose
-    un itinéraire et une date.
+  <AppelContact titre={info.page.appel} mots={info.page.appelMots}>
+    Vous avez envie de découvrir la montagne autrement ? Je vous propose un itinéraire adapté, vous me proposez une date.
   </AppelContact>
 </BaseLayout>
 
 <script>
   /*
-   * Filtre des formules par thématique.
-   *
-   * - Amélioration progressive : sans ce script, la barre de filtre reste
-   *   masquée et toutes les formules sont visibles.
-   * - L'état est gardé dans l'URL (?thematique=faune) : la page filtrée se
-   *   partage et survit au rechargement.
-   * - Chaque formule existe deux fois dans le DOM (liste mobile et liste
-   *   desktop, l'une en display:none) : on compte les identifiants uniques.
+   * Flèches des thématiques : on coche le bouton radio sans lui donner le
+   * focus, sinon la page remonte vers les onglets quand ils sont hors écran.
    */
-  const filtre = document.querySelector<HTMLElement>("[data-filtre]");
-
-  if (filtre) {
-    const boutons = [...filtre.querySelectorAll<HTMLButtonElement>("[data-filtre-valeur]")];
-    const compte = filtre.querySelector<HTMLElement>("[data-filtre-compte]");
-    const formules = [...document.querySelectorAll<HTMLElement>("[data-formule]")];
-    const titreFormules = document.querySelector<HTMLElement>("#formules-titre");
-
-    const libelles = new Map(boutons.map((b) => [b.dataset.filtreValeur ?? "", b.textContent?.trim() ?? ""]));
-    const valeurs = new Set(libelles.keys());
-
-    const appliquer = (valeur: string) => {
-      const visibles = new Set<string>();
-
-      formules.forEach((li) => {
-        const correspond = valeur === "" || (li.dataset.thematiques ?? "").split(" ").includes(valeur);
-        li.hidden = !correspond;
-        if (correspond && li.dataset.formule) visibles.add(li.dataset.formule);
-      });
-
-      boutons.forEach((b) => {
-        b.setAttribute("aria-pressed", String((b.dataset.filtreValeur ?? "") === valeur));
-      });
-
-      if (compte) {
-        const n = visibles.size;
-        compte.textContent =
-          `${n} formule${n > 1 ? "s" : ""}` + (valeur ? ` · thème « ${libelles.get(valeur)} »` : "");
-      }
-
-      const url = new URL(window.location.href);
-      if (valeur) url.searchParams.set("thematique", valeur);
-      else url.searchParams.delete("thematique");
-      history.replaceState(null, "", url);
-    };
-
-    boutons.forEach((b) => {
-      b.addEventListener("click", () => appliquer(b.dataset.filtreValeur ?? ""));
+  document.querySelectorAll<HTMLLabelElement>("[data-fleche-thematique]").forEach((fleche) => {
+    fleche.addEventListener("click", (event) => {
+      event.preventDefault();
+      (fleche.control as HTMLInputElement).checked = true;
     });
-
-    // Cartes de thématiques : on filtre sur place au lieu de recharger la page.
-    document.querySelectorAll<HTMLAnchorElement>("[data-choisir-thematique]").forEach((lien) => {
-      lien.addEventListener("click", (e) => {
-        const valeur = lien.dataset.choisirThematique ?? "";
-        if (!valeurs.has(valeur)) return;
-        e.preventDefault();
-        appliquer(valeur);
-        const reduire = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        titreFormules?.scrollIntoView({ behavior: reduire ? "auto" : "smooth", block: "start" });
-        // Le focus suit le saut : clavier et lecteur d'écran repartent des formules.
-        titreFormules?.focus({ preventScroll: true });
-      });
-    });
-
-    filtre.hidden = false;
-
-    const initiale = new URL(window.location.href).searchParams.get("thematique") ?? "";
-    appliquer(valeurs.has(initiale) ? initiale : "");
-  }
+  });
 </script>
 
 <script>
   /*
-   * Animations des thématiques (même principe que les valeurs de Qui je suis) :
-   * apparition au défilement, et le picto s'agite au survol.
+   * Les cartes de sorties apparaissent au défilement.
    */
   import { gsap } from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -565,45 +514,6 @@ const classeFiltre =
       // L'utilisateur a demandé moins d'animations : on ne fait rien.
       if (!animer) return;
 
-      const nettoyages: Array<() => void> = [];
-
-      /* ---------- Thématiques ---------- */
-
-      const listeThematiques = document.querySelector("[data-thematiques-liste]");
-      if (listeThematiques) {
-        gsap.from("[data-thematique]", {
-          opacity: 0,
-          y: 24,
-          duration: 0.5,
-          ease: "power2.out",
-          stagger: 0.1, // les cartes arrivent l'une après l'autre
-          scrollTrigger: {
-            trigger: listeThematiques,
-            start: "top 80%",
-            once: true,
-          },
-        });
-
-        // Le picto s'agite au survol (souris uniquement). Pas de version tactile :
-        // toucher une carte filtre les formules et fait défiler la page.
-        gsap.utils.toArray<HTMLElement>("[data-thematique-icone]").forEach((icone) => {
-          const carte = icone.closest<HTMLElement>("[data-thematique]");
-          if (!carte) return;
-
-          const auSurvol = (e: PointerEvent) => {
-            if (e.pointerType !== "mouse" || gsap.isTweening(icone)) return;
-            gsap.to(icone, {
-              keyframes: { rotation: [0, -8, 7, -4, 2, 0] },
-              duration: 0.6,
-              ease: "power1.inOut",
-            });
-          };
-
-          carte.addEventListener("pointerenter", auSurvol);
-          nettoyages.push(() => carte.removeEventListener("pointerenter", auSurvol));
-        });
-      }
-
       /* ---------- Formules ---------- */
 
       // Uniquement la liste affichée : l'autre est en display:none et
@@ -623,16 +533,7 @@ const classeFiltre =
           start: "top 85%",
           once: true,
           onEnter: () => {
-            // Le tri se fait au moment de l'entrée, pas au chargement : si le
-            // filtre a changé entre-temps (clic sur une thématique), seules les
-            // cartes réellement affichées comptent dans le décalage.
-            const visibles = cartes.filter((carte) => !carte.hidden);
-            const masquees = cartes.filter((carte) => carte.hidden);
-
-            // Les cartes masquées par le filtre retrouvent leur état normal,
-            // pour réapparaître sans animation si le filtre change ensuite.
-            gsap.set(masquees, { clearProps: "opacity,transform" });
-            gsap.to(visibles, {
+            gsap.to(cartes, {
               opacity: 1,
               y: 0,
               duration: 0.5,
@@ -643,9 +544,6 @@ const classeFiltre =
           },
         });
       }
-
-      // matchMedia annule les animations GSAP ; on retire nous-mêmes les écouteurs.
-      return () => nettoyages.forEach((retirer) => retirer());
     },
   );
 </script>

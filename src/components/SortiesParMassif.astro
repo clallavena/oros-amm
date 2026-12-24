@@ -1,0 +1,124 @@
+---
+/*
+ * Sorties groupées par massif, avec un filtre (un massif à la fois).
+ * Chaque ligne mène à la fiche : même modèle de lien pour toutes.
+ */
+import { Image } from "astro:assets";
+import { libelleFormats, sortieHref, type Sortie } from "../lib/sorties";
+import { MASSIFS, MASSIF_INFO } from "../lib/massifs";
+import { NIVEAU_LABEL, TARIFS, formatPrix } from "../lib/formats";
+
+interface Props {
+  sorties: Sortie[];
+}
+
+const { sorties } = Astro.props;
+
+const groupes = MASSIFS.map((massif) => ({
+  massif,
+  label: MASSIF_INFO[massif].label,
+  sorties: sorties.filter((s) => s.data.lieu?.massif === massif),
+})).filter((g) => g.sorties.length > 0);
+
+const filtres = [
+  { valeur: "", label: "Tous les massifs", nombre: sorties.length },
+  ...groupes.map((g) => ({ valeur: g.massif, label: g.label, nombre: g.sorties.length })),
+];
+---
+
+<!-- Masqué sans JavaScript : toutes les sorties restent alors visibles. -->
+{groupes.length > 1 && (
+  <div data-filtre hidden role="group" aria-label="Filtrer par massif" class="mt-6 flex flex-wrap gap-2 md:mt-9">
+    {filtres.map((f) => (
+      <button
+        type="button"
+        data-filtre-valeur={f.valeur}
+        aria-pressed={String(f.valeur === "") as "true" | "false"}
+        class="min-h-11 cursor-pointer rounded-full border border-border-strong bg-surface px-4 text-sm font-semibold text-text transition hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white"
+      >
+        {f.label} <span class="ml-1 font-normal">{f.nombre}</span>
+      </button>
+    ))}
+  </div>
+)}
+
+<!-- shortcut: tarifs communs affichés une seule fois ; remettre le prix par sortie si une fiche listée ici définit son propre `prix`. -->
+<p class="mt-6 text-text-muted">
+  <span class="whitespace-nowrap">Demi-journée <b class="font-semibold text-text">dès {formatPrix(TARIFS["demi-journee"].des)}</b></span>{" · "}
+  <span class="whitespace-nowrap">Journée <b class="font-semibold text-text">dès {formatPrix(TARIFS.journee.des)}</b></span>
+  <span class="block text-sm">Par personne, en rejoignant un groupe.</span>
+</p>
+
+<!-- data-seul (posé par le filtre) : un seul massif affiché, photo à gauche et liste à droite. -->
+<div data-massifs class="group/massifs mt-6 grid gap-8 md:grid-cols-2 lg:grid-cols-4 data-seul:block">
+  {groupes.map((g) => (
+    <section
+      data-massif={g.massif}
+      aria-labelledby={`massif-${g.massif}`}
+      class="group-data-seul/massifs:md:grid group-data-seul/massifs:md:grid-cols-2 group-data-seul/massifs:md:gap-9"
+    >
+      <!-- Décorative : la même photo, décrite, est sur la fiche. -->
+      <Image
+        src={g.sorties[0].data.couverture.src}
+        alt=""
+        widths={[400, 800]}
+        sizes="(min-width: 1024px) 25vw, 50vw"
+        class="mb-4 hidden aspect-3/2 w-full rounded-2xl object-cover md:block"
+      />
+      <div>
+        <h3 id={`massif-${g.massif}`} class="border-b-2 border-primary pb-2.5 text-xl font-bold text-text">
+          {g.label}
+        </h3>
+        <ul>
+          {g.sorties.map((s) => (
+            <li>
+              <a href={sortieHref(s)} class="group flex items-center gap-3.5 border-b border-border py-3">
+                <Image
+                  src={s.data.couverture.src}
+                  alt=""
+                  width={152}
+                  height={144}
+                  class="h-18 w-19 shrink-0 rounded-xl object-cover md:hidden group-data-seul/massifs:md:block"
+                />
+                <span class="min-w-0 flex-1">
+                  <span class="block font-semibold text-text group-hover:underline">{s.data.title}</span>
+                  <span class="block text-sm font-medium text-text">{libelleFormats(s)}</span>
+                  <span class="block text-sm text-text-muted">{NIVEAU_LABEL[s.data.niveau]}</span>
+                </span>
+                <span aria-hidden="true" class="text-xl text-primary">›</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+</div>
+
+<script>
+  /* Le massif choisi reste dans l'URL (?massif=bauges) : la page filtrée se partage. */
+  const filtre = document.querySelector<HTMLElement>("[data-filtre]");
+  const liste = document.querySelector<HTMLElement>("[data-massifs]");
+
+  if (filtre && liste) {
+    const boutons = [...filtre.querySelectorAll<HTMLButtonElement>("[data-filtre-valeur]")];
+    const groupes = [...liste.querySelectorAll<HTMLElement>("[data-massif]")];
+
+    const appliquer = (massif: string) => {
+      groupes.forEach((g) => (g.hidden = massif !== "" && g.dataset.massif !== massif));
+      boutons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filtreValeur === massif)));
+      liste.toggleAttribute("data-seul", massif !== "");
+
+      const url = new URL(window.location.href);
+      if (massif) url.searchParams.set("massif", massif);
+      else url.searchParams.delete("massif");
+      history.replaceState(null, "", url);
+    };
+
+    boutons.forEach((b) => b.addEventListener("click", () => appliquer(b.dataset.filtreValeur ?? "")));
+    filtre.hidden = false;
+
+    const initial = new URL(window.location.href).searchParams.get("massif") ?? "";
+    if (boutons.some((b) => b.dataset.filtreValeur === initial)) appliquer(initial);
+  }
+</script>

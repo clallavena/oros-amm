@@ -6,7 +6,7 @@
 import { Image } from "astro:assets";
 import { libelleFormats, sortieHref, type Sortie } from "../lib/sorties";
 import { MASSIFS, MASSIF_INFO } from "../lib/massifs";
-import { NIVEAU_LABEL } from "../lib/formats";
+import { NIVEAU_LABEL, TARIFS, formatPrix } from "../lib/formats";
 
 interface Props {
   sorties: Sortie[];
@@ -42,8 +42,15 @@ const filtres = [
   </div>
 )}
 
+<!-- shortcut: tarifs communs affichés une seule fois ; remettre le prix par sortie si une fiche listée ici définit son propre `prix`. -->
+<p class="mt-6 text-text-muted">
+  <span class="whitespace-nowrap">Demi-journée <b class="font-semibold text-text">dès {formatPrix(TARIFS["demi-journee"].des)}</b></span>{" · "}
+  <span class="whitespace-nowrap">Journée <b class="font-semibold text-text">dès {formatPrix(TARIFS.journee.des)}</b></span>
+  <span class="block text-sm">Par personne, en rejoignant un groupe.</span>
+</p>
+
 <!-- data-seul (posé par le filtre) : un seul massif affiché, photo à gauche et liste à droite. -->
-<div data-massifs class="group/massifs mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-4 data-seul:block">
+<div data-massifs class="group/massifs mt-6 grid gap-8 md:grid-cols-2 lg:grid-cols-4 data-seul:block">
   {groupes.map((g) => (
     <section
       data-massif={g.massif}
@@ -75,7 +82,7 @@ const filtres = [
                 />
                 <span class="min-w-0 flex-1">
                   <span class="block font-semibold text-text group-hover:underline">{s.data.title}</span>
-                  <span class="block text-sm text-text-muted">{libelleFormats(s)}</span>
+                  <span class="block text-sm font-medium text-text">{libelleFormats(s)}</span>
                   <span class="block text-sm text-text-muted">{NIVEAU_LABEL[s.data.niveau]}</span>
                 </span>
                 <span aria-hidden="true" class="text-xl text-primary">›</span>

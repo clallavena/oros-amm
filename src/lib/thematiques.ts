@@ -37,7 +37,7 @@ export const THEMATIQUE_INFO: Record<Thematique, ThematiqueInfo> = {
     // empreinte
     icone:
       "M12 11c2.2 0 4 2 4 4.5S14.2 20 12 20s-4-2-4-4.5S9.8 11 12 11zM6 7.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM10 3.7a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM14 3.7a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM18 7.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z",
-    photo: { src: photoFaune, alt: "Deux bouquetins dans un alpage, au pied d'un rocher" },
+    photo: { src: photoFaune, alt: "Etagne et eterlou dans un alpage" },
   },
   flore: {
     label: "Flore",
@@ -46,7 +46,7 @@ export const THEMATIQUE_INFO: Record<Thematique, ThematiqueInfo> = {
     // feuille d'érable (grille 24 × 24, en trait comme les autres pictos)
     icone:
       "M12 2l1.5 3 2-.5-.5 4.5 2.5-2 .5 1.5 3-.5-1 3 1.5 1-4.5 3.5.5 1.5-4.7-.7H11.2l-4.7.7.5-1.5L2.5 12 4 11l-1-3 3 .5.5-1.5 2.5 2-.5-4.5 2 .5zM12 22V8",
-    photo: { src: photoFlore, alt: "Versant de mélèzes au-dessus d'une vallée dans la brume" },
+    photo: { src: photoFlore, alt: "Crocus et abeille qui vient polliniser" },
   },
   milieu: {
     label: "Milieu montagnard",

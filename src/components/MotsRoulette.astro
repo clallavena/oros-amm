@@ -1,0 +1,59 @@
+---
+/**
+ * Mot qui défile comme une roulette au milieu d'une phrase : un seul tour,
+ * puis retour au premier mot.
+ *
+ * Sans JS, avec les animations réduites ou au lecteur d'écran, seul le premier
+ * mot existe : la phrase doit donc se lire avec lui.
+ *
+ * Tous les mots partagent la même case de grille : la largeur est celle du
+ * plus long, le titre ne bouge pas.
+ *
+ * shortcut: 3 mots maximum (1,5 s par mot) ; au-delà de 5 s, raccourcir les
+ * pauses ou ajouter un bouton pause (WCAG 2.2.2).
+ */
+interface Props {
+  mots: string[];
+}
+
+const { mots } = Astro.props;
+---
+
+<span data-roulette class="-my-1 inline-grid overflow-hidden align-baseline">
+  {mots.map((mot, i) => (
+    <span
+      data-mot
+      aria-hidden={i > 0 ? "true" : undefined}
+      class:list={["col-start-1 row-start-1 py-1", i > 0 && "invisible"]}
+    >{mot}</span>
+  ))}
+</span>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+    gsap.utils.toArray<HTMLElement>("[data-roulette]").forEach((roulette) => {
+      const mots = gsap.utils.toArray<HTMLElement>("[data-mot]", roulette);
+
+      // Départ : le premier mot en place, les autres cachés juste dessous.
+      gsap.set(mots, { visibility: "visible", yPercent: (i) => (i === 0 ? 0 : 100) });
+
+      const tl = gsap.timeline({
+        defaults: { duration: 0.5, ease: "power2.inOut" },
+        scrollTrigger: { trigger: roulette, start: "top 85%", once: true },
+      });
+
+      mots.forEach((mot, i) => {
+        // Le modulo ramène au premier mot après le dernier.
+        const suivant = mots[(i + 1) % mots.length];
+        tl.to(mot, { yPercent: -100 }, "+=1")
+          // immediateRender: false, sinon la position de départ s'applique dès la création.
+          .fromTo(suivant, { yPercent: 100 }, { yPercent: 0, immediateRender: false }, "<");
+      });
+    });
+  });
+</script>

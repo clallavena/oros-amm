@@ -84,18 +84,8 @@ const enBref = [
   resume.prixDes !== undefined && `Dès ${formatPrix(resume.prixDes)}`,
 ].filter(estRenseigne);
 
-/* Les deux autres univers, avec ce qu'on peut en dire aujourd'hui. */
-const autres = UNIVERS.filter((u) => u !== univers).map((u) => {
-  const r = resumer(toutes.filter((s) => s.data.univers === u));
-  return {
-    univers: u,
-    info: UNIVERS_INFO[u],
-    detail:
-      r.nombre > 0
-        ? r.formats.map((f, i) => (i === 0 ? FORMAT_LABEL[f] : FORMAT_LABEL[f].toLowerCase())).join(", ")
-        : "Sorties en préparation",
-  };
-});
+/* Les deux autres univers. */
+const autres = UNIVERS.filter((u) => u !== univers).map((u) => ({ univers: u, info: UNIVERS_INFO[u] }));
 
 /* « Inclus / À prévoir » : textes éditoriaux de l'univers (lib/univers.ts). */
 const inclus = info.page.inclus ?? [];
@@ -188,79 +178,65 @@ const recits = await getRecits({ univers, limite: 3 });
     </Container>
   </section>
 
-  <!-- ========== DEUX FAÇONS DE PARTIR ========== -->
+  <!-- ========== THÉMATIQUES (rejoindre un groupe), puis PRIVATISER ========== -->
   {phare && (
-    <section id="formules" aria-labelledby="phare-titre" class="py-14 md:py-28">
+    <section id="formules" aria-labelledby="thematiques-titre" class="py-14 md:py-28">
       <Container>
-        <SectionTitle id="phare-titre" title="Deux façons de partir" />
+        <SectionTitle
+          id="thematiques-titre"
+          title="Quelques thématiques possibles"
+          description="La thématique me donne une idée  de ce que vous souhaitez.
+           J'adapte la sortie et le contenu en fonction de la thématique choisis."
+        />
 
-        <!-- Les deux offres et leur prix sont visibles d'emblée, même sur mobile. -->
-        <nav aria-label="Choisir sa formule" class="mt-6 grid max-w-xl grid-cols-2 gap-2.5">
-          <a href="#rejoindre" class="flex flex-col justify-between rounded-2xl border border-border-strong bg-surface p-3.5 transition hover:border-primary">
-            <span class="font-semibold text-text">Rejoindre un groupe</span>
-            <span class="text-sm text-text-muted">dès {formatPrix(TARIFS["demi-journee"].des)} par personne</span>
-          </a>
-          <a href="#privatiser" class="flex flex-col justify-between rounded-2xl border border-border-strong bg-surface p-3.5 transition hover:border-primary">
-            <span class="font-semibold text-text">Privatiser</span>
-            <span class="text-sm text-text-muted">dès {formatPrix(TARIFS_PRIVATIF["demi-journee"])} pour le groupe</span>
-          </a>
-        </nav>
-
-        <div id="rejoindre" class="mt-10 scroll-mt-28">
-          <h3 id="thematiques-titre" class="text-2xl font-bold text-text">Quelques thématiques possibles</h3>
-          <p class="mt-2 max-w-2xl text-text-muted">
-            Un fil conducteur, pas une promesse : la nature décide de ce qu'on verra.
-          </p>
-
-          <!--
-            Onglets sans JavaScript : le panneau suit son bouton radio (peer).
-            « contents » place les boutons et les panneaux dans la même grille ;
-            « order » met les quatre boutons avant le panneau affiché.
-          -->
-          <div role="radiogroup" aria-labelledby="thematiques-titre" class="relative mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
-            {THEMATIQUES.map((t, i) => {
-              const { label, description, photo } = THEMATIQUE_INFO[t];
-              return (
-                <div class="contents">
-                  <input type="radio" name="thematique" id={`thematique-${t}`} checked={i === 0} class="peer sr-only" />
-                  <label
-                    for={`thematique-${t}`}
-                    class="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-border-strong bg-surface px-2 text-center text-[15px] font-semibold text-text transition hover:border-primary peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus"
-                  >
-                    {label}
-                  </label>
-                  <article class="relative order-1 col-span-full mt-1 hidden overflow-hidden rounded-3xl bg-surface peer-checked:block md:text-white">
-                    <Image
-                      src={photo.src}
-                      alt={photo.alt}
-                      widths={[640, 1280]}
-                      sizes="(min-width: 1280px) 1200px, 100vw"
-                      class="aspect-3/2 w-full object-cover md:aspect-auto md:h-[500px]"
-                    />
-                    <!-- Mobile : texte sous la photo. md et plus : texte sur la photo assombrie. -->
-                    <div class="flex flex-col gap-5 p-6 md:absolute md:inset-0 md:flex-row md:items-end md:justify-between md:gap-10 md:bg-linear-to-t md:from-black/85 md:via-black/45 md:to-transparent md:p-9">
-                      <div class="max-w-xl">
-                        <h4 class="text-2xl font-bold md:text-5xl">{label}</h4>
-                        <p class="mt-2 leading-relaxed">{description}</p>
-                        <p class="mt-4">
-                          <b class="font-semibold">Dès {formatPrix(TARIFS["demi-journee"].des)} par personne</b><br />
-                          Seul ou à plusieurs. Sortie confirmée à partir de {phare.data.groupe.min} inscrits.
-                        </p>
-                      </div>
-                      <div class="shrink-0 text-center">
-                        <Button href={`/contact?sortie=thematique-${t}`} variant="secondary" class="w-full">
-                          M'inscrire à une sortie
-                        </Button>
-                      </div>
+        <!--
+          Onglets sans JavaScript : le panneau suit son bouton radio (peer).
+          « contents » place les boutons et les panneaux dans la même grille ;
+          « order » met les quatre boutons avant le panneau affiché.
+        -->
+        <div role="radiogroup" aria-labelledby="thematiques-titre" class="relative mt-6 grid grid-cols-2 gap-2 md:mt-9 md:grid-cols-4">
+          {THEMATIQUES.map((t, i) => {
+            const { label, description, photo } = THEMATIQUE_INFO[t];
+            return (
+              <div class="contents">
+                <input type="radio" name="thematique" id={`thematique-${t}`} checked={i === 0} class="peer sr-only" />
+                <label
+                  for={`thematique-${t}`}
+                  class="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-border-strong bg-surface px-2 text-center text-[15px] font-semibold text-text transition hover:border-primary peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus"
+                >
+                  {label}
+                </label>
+                <article class="relative order-1 col-span-full mt-1 hidden overflow-hidden rounded-3xl bg-surface peer-checked:block md:text-white">
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    widths={[640, 1280]}
+                    sizes="(min-width: 1280px) 1200px, 100vw"
+                    class="aspect-3/2 w-full object-cover md:aspect-auto md:h-[500px]"
+                  />
+                  <!-- Mobile : texte sous la photo. md et plus : texte sur la photo assombrie. -->
+                  <div class="flex flex-col gap-5 p-6 md:absolute md:inset-0 md:flex-row md:items-end md:justify-between md:gap-10 md:bg-linear-to-t md:from-black/85 md:via-black/45 md:to-transparent md:p-9">
+                    <div class="max-w-xl">
+                      <h3 class="text-2xl font-bold md:text-5xl">{label}</h3>
+                      <p class="mt-2 leading-relaxed">{description}</p>
+                      <p class="mt-4">
+                        <b class="font-semibold">Dès {formatPrix(TARIFS["demi-journee"].des)} par personne</b><br />
+                        Seul ou à plusieurs. Sortie confirmée à partir de {phare.data.groupe.min} inscrits.
+                      </p>
                     </div>
-                  </article>
-                </div>
-              );
-            })}
-          </div>
+                    <div class="shrink-0 text-center">
+                      <Button href={`/contact?sortie=thematique-${t}`} variant="secondary" class="w-full">
+                        M'inscrire à une sortie
+                      </Button>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            );
+          })}
         </div>
 
-        <div id="privatiser" class="mt-6 scroll-mt-28 overflow-hidden rounded-3xl bg-primary text-white md:grid md:grid-cols-2">
+        <div class="mt-10 overflow-hidden rounded-3xl bg-primary text-white md:mt-16 md:grid md:grid-cols-2">
           <Image
             src={phare.data.couverture.src}
             alt={phare.data.couverture.alt}
@@ -269,7 +245,7 @@ const recits = await getRecits({ univers, limite: 3 });
             class="aspect-video h-full w-full object-cover object-bottom md:aspect-auto"
           />
           <div class="p-6 md:p-9">
-            <h3 class="text-2xl font-bold md:text-3xl">Une sortie rien que pour vous</h3>
+            <h2 class="text-2xl font-bold md:text-3xl">Une sortie rien que pour vous</h2>
             <p class="mt-2 leading-relaxed text-white/90">
               Entre amis, en famille, entre collègues : vous venez avec votre groupe, je m'occupe du reste.
             </p>
@@ -465,7 +441,7 @@ const recits = await getRecits({ univers, limite: 3 });
             >
               <span class="flex flex-col gap-0.5">
                 <span class="font-[family-name:var(--font-epilogue)] text-[17px] font-bold md:text-xl">{a.info.label}</span>
-                <span class="text-[13px] text-text-muted md:text-sm">{a.detail}</span>
+                <span class="text-[13px] text-text-muted md:text-sm">{a.info.shortAccroche}</span>
               </span>
               <span aria-hidden="true" class="text-xl text-primary transition-transform motion-safe:group-hover:translate-x-1">→</span>
             </a>
@@ -475,9 +451,8 @@ const recits = await getRecits({ univers, limite: 3 });
     </Container>
   </section>
 
-  <AppelContact titre={info.page.appel}>
-    Dites-moi ce qui vous attire et avec qui vous venez : je vous propose
-    un itinéraire et une date.
+  <AppelContact titre={info.page.appel} mots={info.page.appelMots}>
+    Vous avez envie de découvrir la montagne autrement ? Je vous propose un itinéraire adapté, vous me proposez une date.
   </AppelContact>
 </BaseLayout>
 
